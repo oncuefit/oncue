@@ -1,0 +1,191 @@
+@import "tailwindcss";
+
+/*
+ * OnCue design tokens, copied from the app (oncuefit/oncue-web,
+ * src/app/globals.css). Keep the two in step when the palette changes.
+ *
+ * Brand palette (approved, do not alter):
+ *   sky      #69AFC1  primary buttons + actions. Never used as text on ivory.
+ *   navy     #12364F  primary text. Also the text color ON sky (5.1:1).
+ *   ivory    #F3F0E9  primary page background.
+ *   burgundy #8F1D24  the brand red. Marks what needs attention or can't be
+ *                     taken back: destructive actions (delete, close,
+ *                     decline / "Not right now"), unread and "New" counts,
+ *                     and saved items (filled bookmark). Never form errors,
+ *                     and never decoration (section accents are sky).
+ *
+ * Errors are navy with an alert icon (and a sand fill for message boxes).
+ *
+ * Every other color below is a tint/shade derived from those four.
+ * Contrast for each text/background pairing is verified by
+ * `npm run check:contrast` (scripts/check-contrast.mjs) — keep the two in sync.
+ */
+
+:root {
+  /* Brand */
+  --oc-sky: #69afc1;
+  --oc-navy: #12364f;
+  --oc-ivory: #f3f0e9;
+  --oc-burgundy: #8f1d24;
+
+  /* Derived */
+  --oc-paper: #fffefb; /* raised surfaces: cards, inputs, sheets — near-white */
+  --oc-sand: #e9e3d6; /* subtle fills, hover, skeletons */
+  --oc-line: #dcd5c7; /* decorative dividers + card borders */
+  --oc-navy-muted: #4a6576; /* secondary text — 5.4:1 on ivory */
+  --oc-navy-control: #778a94; /* form control borders — 3.2:1 on ivory */
+  --oc-sky-soft: #d1e0df; /* informational tag fill — navy text 9.3:1 */
+  --oc-sky-hover: #86bfcd; /* primary button hover — navy text 6.2:1 */
+  --oc-burgundy-hover: #741820; /* solid destructive button hover — ivory text */
+
+  /* Semantic tokens consumed by shadcn/ui components */
+  --background: var(--oc-ivory);
+  --foreground: var(--oc-navy);
+  --card: var(--oc-paper);
+  --card-foreground: var(--oc-navy);
+  --popover: var(--oc-paper);
+  --popover-foreground: var(--oc-navy);
+  --primary: var(--oc-sky);
+  --primary-foreground: var(--oc-navy);
+  --secondary: var(--oc-sand);
+  --secondary-foreground: var(--oc-navy);
+  --muted: var(--oc-sand);
+  --muted-foreground: var(--oc-navy-muted);
+  --accent: var(--oc-sky-soft);
+  --accent-foreground: var(--oc-navy);
+  --destructive: var(--oc-navy);
+  --border: var(--oc-line);
+  --input: var(--oc-navy-control);
+  --ring: var(--oc-navy);
+
+  --radius: 1rem;
+
+  /* Layout widths */
+  --width-narrow: 30rem; /* 480px: onboarding + forms, the mobile column */
+  --width-content: 45rem; /* 720px: profile + reading pages */
+  --width-wide: 70rem; /* 1120px: future desktop layouts */
+  /* Wide pages and the desktop top bar: at most 960px, and never more than
+     80% of the window, so there's always a generous margin either side
+     (160px at 1280, 240px at 1440). */
+  --width-page: min(60rem, 80vw);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-sky: var(--oc-sky);
+  --color-sky-soft: var(--oc-sky-soft);
+  --color-sky-hover: var(--oc-sky-hover);
+  --color-navy: var(--oc-navy);
+  --color-navy-muted: var(--oc-navy-muted);
+  --color-navy-control: var(--oc-navy-control);
+  --color-ivory: var(--oc-ivory);
+  --color-paper: var(--oc-paper);
+  --color-sand: var(--oc-sand);
+  --color-line: var(--oc-line);
+  --color-burgundy: var(--oc-burgundy);
+  --color-burgundy-hover: var(--oc-burgundy-hover);
+
+  --font-sans: var(--font-geist);
+  --font-heading: var(--font-instrument);
+  --font-display: var(--font-instrument);
+
+  /* Radius scale: sm inputs-inside, md controls, lg cards, xl feature media */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+
+  --container-narrow: var(--width-narrow);
+  --container-content: var(--width-content);
+  --container-wide: var(--width-wide);
+
+  /* Type scale — mobile first; display sizes step up at md via utilities */
+  --text-display: 2.75rem;
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.02em;
+  --text-h1: 2.25rem;
+  --text-h1--line-height: 1.08;
+  --text-h1--letter-spacing: -0.015em;
+  --text-h2: 1.75rem;
+  --text-h2--line-height: 1.15;
+  --text-h2--letter-spacing: -0.01em;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.3;
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.55;
+  --text-body: 1rem;
+  --text-body--line-height: 1.55;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1.3;
+  --text-eyebrow--letter-spacing: 0.14em;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-body text-foreground;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--oc-sky-soft);
+    color: var(--oc-navy);
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  /* One consistent, high-contrast focus indicator across the app. */
+  :focus-visible {
+    outline: 2px solid var(--oc-navy);
+    outline-offset: 3px;
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  [id] {
+    scroll-margin-top: 1.5rem;
+  }
+}
+
+@utility eyebrow {
+  font-size: var(--text-eyebrow);
+  line-height: var(--text-eyebrow--line-height);
+  letter-spacing: var(--text-eyebrow--letter-spacing);
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--oc-navy-muted);
+}
