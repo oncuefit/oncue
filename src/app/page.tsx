@@ -19,8 +19,8 @@ const features = [
   },
   {
     icon: BriefcaseIcon,
-    title: "Hiring without the group chats",
-    body: "Studios post openings, save candidates and track every conversation in one place.",
+    title: "Hiring made simple",
+    body: "Studios find instructors who fit their classes and handle hiring from first message to first class.",
   },
   {
     icon: ChatIcon,
@@ -107,12 +107,8 @@ export default function Home() {
             <div>
               <p className="eyebrow">The waitlist</p>
               <h2 className="mt-3 font-display text-h1 md:text-[2.75rem]">
-                Be first in when we <em>open.</em>
+                Be first in when we open.
               </h2>
-              <p className="mt-4 text-navy-muted">
-                We&rsquo;re opening city by city. Tell us who you are and where you teach, and we&rsquo;ll invite you as soon as
-                OnCue is live near you.
-              </p>
             </div>
             <WaitlistForm />
           </div>

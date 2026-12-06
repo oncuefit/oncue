@@ -138,11 +138,10 @@ export function WaitlistForm() {
       </div>
       <input ref={sourceRef} type="hidden" name="source" />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+      <div>
         <button type="submit" disabled={pending} className={`${buttonPrimary} ${sizeDefault}`}>
           {pending ? "Adding you…" : "Join the waitlist"}
         </button>
-        <p className="text-small text-navy-muted">One email when OnCue opens near you. No spam.</p>
       </div>
     </form>
   );
