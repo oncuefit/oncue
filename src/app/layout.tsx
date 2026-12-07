@@ -17,14 +17,14 @@ const geist = Geist({
 });
 
 const description =
-  "OnCue is the career network for fitness instructors and studios. Join the waitlist to be first in when we open in your city.";
+  "The network for instructors, studios, and everyone in between. Join the OnCue waitlist.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL ?? "https://oncuefit.com"),
-  title: "OnCue · The career network for fitness instructors and studios",
+  title: "OnCue · For the people behind fitness",
   description,
   openGraph: {
-    title: "OnCue · Where fitness instructors and studios connect",
+    title: "OnCue · For the people behind fitness",
     description,
     siteName: "OnCue",
     type: "website",

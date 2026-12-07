@@ -1,5 +1,8 @@
 "use server";
 
+import { after } from "next/server";
+
+import { sendWaitlistConfirmation } from "@/lib/email/waitlist-confirmation";
 import { roleValues, type Role } from "@/lib/roles";
 
 export type WaitlistState =
@@ -48,6 +51,15 @@ export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promis
     if (!res.ok) {
       console.error("Waitlist: join_waitlist failed", res.status, await res.text());
       return { status: "error", message: "We couldn't add you just now. Please try again in a minute.", values };
+    }
+    // true only for a new signup, so each person gets one confirmation email.
+    // (Before the v2 SQL update the function returns nothing: no email.)
+    const isNew = (await res.json().catch(() => null)) === true;
+    if (isNew) {
+      const { email, city } = values;
+      const role = values.role as Role;
+      // After the response, so a slow email never slows the signup.
+      after(() => sendWaitlistConfirmation({ email, role, city }));
     }
   } catch (err) {
     console.error("Waitlist: network error", err);

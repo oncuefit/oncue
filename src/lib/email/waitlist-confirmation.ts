@@ -1,0 +1,57 @@
+import "server-only";
+
+import { roles, type Role } from "@/lib/roles";
+
+// "You're on the list" email, sent once per new signup through Resend (the
+// same provider and sending domain the app uses). Never throws: a failed
+// email is logged and never affects the signup.
+
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+export async function sendWaitlistConfirmation({ email, role, city }: { email: string; role: Role; city: string }) {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) {
+    console.warn("[waitlist email] skipped: RESEND_API_KEY is not set");
+    return;
+  }
+  const from = process.env.EMAIL_FROM?.trim() || "OnCue <hello@mail.oncuefit.com>";
+  const siteUrl = (process.env.SITE_URL?.trim() || "https://www.oncuefit.com").replace(/\/$/, "");
+  const asA = roles.find((r) => r.value === role)?.asA ?? "a member";
+
+  const heading = "You’re on the list.";
+  const paragraphs = [
+    `Thanks for joining the OnCue waitlist as ${asA}. We’ll email you as soon as OnCue opens in ${city}.`,
+    "OnCue is the network for instructors, studios, and everyone in between. Know someone who’d want in? Send them our way.",
+  ];
+  const footer =
+    "You’re receiving this because this address joined the OnCue waitlist. If that wasn’t you, you can ignore this email.";
+
+  // Same look as the app's emails (oncue-web src/lib/email/layout.ts).
+  const html = `<div style="background:#F3F0E9;padding:32px 20px;font-family:Helvetica,Arial,sans-serif;color:#12364F;">
+  <div style="max-width:480px;margin:0 auto;">
+    <p style="font-family:Georgia,'Times New Roman',serif;font-size:28px;margin:0 0 24px;">OnCue<span style="color:#8F1D24;">.</span></p>
+    <h1 style="font-family:Georgia,'Times New Roman',serif;font-weight:normal;font-size:26px;line-height:1.2;margin:0 0 16px;">${escapeHtml(heading)}</h1>
+    ${paragraphs.map((p) => `<p style="font-size:16px;line-height:1.55;margin:0 0 16px;">${escapeHtml(p)}</p>`).join("\n    ")}
+    <p style="margin:8px 0 28px;"><a href="${escapeHtml(siteUrl)}" style="display:inline-block;background:#69AFC1;color:#12364F;font-weight:bold;font-size:16px;text-decoration:none;padding:14px 28px;border-radius:999px;">Visit OnCue</a></p>
+    <p style="font-size:13px;line-height:1.5;color:#4A6576;margin:0;">${escapeHtml(footer)}</p>
+  </div>
+</div>`;
+  const text = [heading, "", ...paragraphs.flatMap((p) => [p, ""]), `Visit OnCue: ${siteUrl}`, "", footer].join("\n");
+
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from, to: [email], subject: "You’re on the OnCue waitlist", html, text }),
+      signal: AbortSignal.timeout(8000),
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      const body = (await res.json().catch(() => null)) as { message?: string } | null;
+      console.error("[waitlist email] send failed", { status: res.status, message: body?.message });
+    }
+  } catch (e) {
+    console.error("[waitlist email] send failed", { message: e instanceof Error ? e.message : String(e) });
+  }
+}

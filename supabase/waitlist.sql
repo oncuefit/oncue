@@ -10,6 +10,8 @@
 --     Table Editor → waitlist_signups (the dashboard bypasses these locks).
 --   * Signing up twice with the same email keeps the first row and still
 --     says "You're on the list", so the form never reveals who has joined.
+--     join_waitlist() returns true only for a new signup, so the website
+--     sends the confirmation email once per person.
 
 create table if not exists public.waitlist_signups (
   id          uuid primary key default gen_random_uuid(),
@@ -34,18 +36,23 @@ create unique index if not exists waitlist_signups_email_key
 alter table public.waitlist_signups enable row level security;
 revoke all on table public.waitlist_signups from public, anon, authenticated;
 
-create or replace function public.join_waitlist(
+-- v2 returns boolean (v1 returned void); a return type can't be changed in
+-- place, so drop the old one first.
+drop function if exists public.join_waitlist(text, text, text, text);
+
+create function public.join_waitlist(
   p_email  text,
   p_role   text,
   p_city   text,
   p_source text default null
 )
-returns void
+returns boolean
 language plpgsql
 security definer
 set search_path = ''
 as $$
 declare
+  v_id    uuid;
   v_email text := lower(btrim(coalesce(p_email, '')));
   v_city  text := btrim(regexp_replace(coalesce(p_city, ''), '\s+', ' ', 'g'));
 begin
@@ -61,7 +68,10 @@ begin
 
   insert into public.waitlist_signups (email, role, city, source)
   values (v_email, p_role, v_city, nullif(left(btrim(coalesce(p_source, '')), 200), ''))
-  on conflict ((lower(email))) do nothing;
+  on conflict ((lower(email))) do nothing
+  returning id into v_id;
+
+  return v_id is not null;
 end;
 $$;
 
