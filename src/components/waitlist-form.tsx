@@ -1,10 +1,10 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { joinWaitlist, type WaitlistState } from "@/app/actions";
-import { Check, CircleAlert, roleIcons } from "@/components/icons";
-import { buttonPrimary, buttonSecondary, field, sizeDefault, sizeSmall } from "@/components/styles";
+import { Check, CircleAlert, Link2, roleIcons, Share2 } from "@/components/icons";
+import { buttonPrimary, buttonSecondary, field, sizeDefault } from "@/components/styles";
 import { PICK_ROLE_EVENT, roles, type Role } from "@/lib/roles";
 
 function FieldError({ id, children }: { id: string; children?: string }) {
@@ -17,8 +17,33 @@ function FieldError({ id, children }: { id: string; children?: string }) {
   );
 }
 
-export function WaitlistForm() {
+// The waitlist card: the intro beside the form, then a full-width success
+// state once someone joins (so two headlines never sit side by side).
+export function WaitlistCard({ intro }: { intro: ReactNode }) {
   const [state, action, pending] = useActionState<WaitlistState, FormData>(joinWaitlist, { status: "idle" });
+  return (
+    <div className="rounded-xl border border-line bg-paper p-6 shadow-[0_20px_50px_rgb(18_54_79/0.08)] md:p-12">
+      {state.status === "done" ? (
+        <Done email={state.email} />
+      ) : (
+        <div className="grid gap-10 md:grid-cols-[18rem_1fr] md:gap-14">
+          <div>{intro}</div>
+          <WaitlistForm state={state} action={action} pending={pending} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function WaitlistForm({
+  state,
+  action,
+  pending,
+}: {
+  state: WaitlistState;
+  action: (data: FormData) => void;
+  pending: boolean;
+}) {
   const [role, setRole] = useState<Role | "">("");
   const sourceRef = useRef<HTMLInputElement>(null);
 
@@ -34,8 +59,6 @@ export function WaitlistForm() {
         utm || params.get("ref") || (document.referrer ? new URL(document.referrer).hostname : "");
     return () => window.removeEventListener(PICK_ROLE_EVENT, onPick);
   }, []);
-
-  if (state.status === "done") return <Done city={state.city} />;
 
   const err = state.status === "error" ? state : null;
   const values = err?.values;
@@ -146,36 +169,73 @@ export function WaitlistForm() {
   );
 }
 
-function Done({ city }: { city: string }) {
+function Done({ email }: { email: string }) {
   const [copied, setCopied] = useState(false);
+  const [canShare, setCanShare] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only capability check
+    setCanShare(typeof navigator.share === "function");
+    headingRef.current?.focus();
+  }, []);
+
+  const url = () => window.location.origin;
 
   async function share() {
-    const url = window.location.origin;
-    const data = { title: "OnCue", text: "The career network for fitness instructors and studios. Join the waitlist:", url };
-    if (navigator.share) {
-      try {
-        await navigator.share(data);
-      } catch {
-        /* closed the share sheet */
-      }
-      return;
+    try {
+      await navigator.share({
+        title: "OnCue",
+        text: "OnCue is the network for fitness instructors and studios. Join the waitlist:",
+        url: url(),
+      });
+    } catch {
+      /* closed the share sheet */
     }
-    await navigator.clipboard.writeText(url);
+  }
+
+  async function copy() {
+    await navigator.clipboard.writeText(url());
     setCopied(true);
+    setTimeout(() => setCopied(false), 2500);
   }
 
   return (
-    <div role="status" className="flex flex-col items-start gap-4 py-2">
-      <span className="flex size-12 items-center justify-center rounded-full bg-sky-soft text-navy">
-        <Check aria-hidden className="size-[22px]" />
+    <div role="status" className="mx-auto flex max-w-[36rem] flex-col items-center py-4 text-center md:py-6">
+      <span className="flex size-16 items-center justify-center rounded-full bg-sky-soft text-navy">
+        <Check aria-hidden className="size-7" strokeWidth={2.25} />
       </span>
-      <h3 className="font-display text-h1">You&rsquo;re on the list.</h3>
-      <p className="max-w-[34rem] text-body-lg text-navy-muted">
-        We&rsquo;ll email you as soon as OnCue opens{city ? ` in ${city}` : ""}. Know an instructor or studio who&rsquo;d want in?
+      <p className="eyebrow mt-6">The waitlist</p>
+      <h2
+        ref={headingRef}
+        tabIndex={-1}
+        className="mt-3 font-display text-[1.875rem] leading-[1.1] outline-none md:text-[2.5rem]"
+      >
+        You&rsquo;re on the list.
+      </h2>
+      <p className="mt-4 text-body-lg text-navy-muted">
+        We&rsquo;ll keep you posted at <span className="font-semibold break-all text-navy">{email}</span>.
       </p>
-      <button type="button" onClick={share} className={`${buttonSecondary} ${sizeSmall}`}>
-        {copied ? "Link copied" : "Share OnCue"}
-      </button>
+
+      <div className="mt-8 w-full border-t border-line pt-8">
+        <p className="font-semibold">Know an instructor or studio who&rsquo;d want in?</p>
+        <div className="mt-4 flex flex-col justify-center gap-3 sm:flex-row">
+          {canShare && (
+            <button type="button" onClick={share} className={`${buttonPrimary} ${sizeDefault}`}>
+              <Share2 aria-hidden className="size-[18px]" />
+              Share OnCue
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={copy}
+            className={`${canShare ? buttonSecondary : buttonPrimary} ${sizeDefault}`}
+          >
+            {copied ? <Check aria-hidden className="size-[18px]" /> : <Link2 aria-hidden className="size-[18px]" />}
+            {copied ? "Link copied" : "Copy link"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
