@@ -106,7 +106,9 @@ export default function Home() {
             intro={
               <>
                 <p className="eyebrow">The waitlist</p>
-                <h2 className="mt-3 font-display text-h1 md:text-[2.75rem]">Be first in when we open.</h2>
+                <h2 className="mt-3 font-display text-h1 text-balance md:text-[2.75rem] md:leading-[1.05]">
+                  Get early access
+                </h2>
               </>
             }
           />
