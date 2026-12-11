@@ -16,7 +16,7 @@ export async function sendWaitlistConfirmation({ email, role, city }: { email: s
     return;
   }
   const from = process.env.EMAIL_FROM?.trim() || "OnCue <hello@mail.oncuefit.com>";
-  const siteUrl = (process.env.SITE_URL?.trim() || "https://www.oncuefit.com").replace(/\/$/, "");
+  const siteUrl = (process.env.SITE_URL?.trim() || "https://oncuefit.com").replace(/\/$/, "");
   const asA = roles.find((r) => r.value === role)?.asA ?? "a member";
 
   const heading = "You’re on the list.";
