@@ -1,4 +1,5 @@
 import { ProductPeek } from "@/components/product-peek";
+import { Reveal } from "@/components/reveal";
 import { RoleCard } from "@/components/role-card";
 import { buttonPrimary, buttonSecondary, sizeDefault, sizeSmall } from "@/components/styles";
 import { WaitlistCard } from "@/components/waitlist-form";
@@ -9,28 +10,28 @@ import { roles } from "@/lib/roles";
 const solutions = [
   {
     problem: "A r\u00e9sum\u00e9 can\u2019t show how you teach.",
-    title: "A profile built for instructors",
-    body: "Your formats, certifications and experience in one place.",
+    title: "A profile built for instructors.",
+    body: "Your formats, certifications, experience and class links in one place, so studios see what you bring to the room.",
   },
   {
     problem: "Breaking in is hard when no one knows you yet.",
-    title: "A clear path to your first class",
-    body: "See which studios hire new instructors and exactly what they\u2019re looking for.",
+    title: "A clear path to your first class.",
+    body: "Build your profile while you train, see which studios hire new instructors, and know exactly what they\u2019re looking for.",
   },
   {
     problem: "Great instructors get missed by studios nearby.",
-    title: "Get found by the right studios",
-    body: "Studios search by modality, location and experience, so the right opportunities come to you.",
+    title: "Get found by the right studios.",
+    body: "Studios search by modality, location and experience, so opportunities that match your goals come to you.",
   },
   {
-    problem: "Hiring happens in DMs and group chats.",
-    title: "Hiring made simple",
-    body: "Studios find instructors who fit, from first message to first class.",
+    problem: "Hiring happens in DMs, group chats and word of mouth.",
+    title: "Hiring made simple.",
+    body: "Studios find instructors who fit their classes and handle hiring from first message to first class.",
   },
   {
     problem: "Teaching can feel like a solo job.",
-    title: "A community that gets it",
-    body: "Share wins and swap advice with people who teach.",
+    title: "A community that gets it.",
+    body: "Follow instructors you admire, share wins and swap advice with people who teach.",
   },
 ];
 
@@ -88,13 +89,19 @@ export default function Home() {
             <h2 className="mt-3 max-w-[40rem] font-display text-h1 md:text-[3rem] md:leading-[1.05]">
               Fitness careers run on who you know. We&rsquo;re changing that.
             </h2>
-            <div className="mt-10 grid gap-x-12 gap-y-10 sm:grid-cols-2 md:mt-14 md:gap-y-12 lg:grid-cols-3">
-              {solutions.map(({ problem, title, body }) => (
-                <div key={title} className="border-t border-line pt-6">
-                  <p className="font-display text-[1.5rem] leading-tight text-balance md:text-[1.75rem]">{problem}</p>
-                  <h3 className="mt-4 font-semibold">{title}</h3>
-                  <p className="mt-1 text-navy-muted">{body}</p>
-                </div>
+            <div className="mt-12 flex flex-col gap-9 md:mt-16 md:gap-11">
+              {solutions.map(({ problem, title, body }, i) => (
+                <Reveal key={title}>
+                  <div className="group grid gap-3 md:grid-cols-[1fr_1fr] md:gap-16">
+                    <p className="font-display text-[1.75rem] leading-[1.15] text-balance text-navy-muted transition-colors duration-500 group-hover:text-navy md:text-[2.25rem]">
+                      {problem}
+                    </p>
+                    <p className="text-body-lg text-navy-muted md:pt-2">
+                      <span className="font-semibold text-navy">{title}</span> {body}
+                    </p>
+                  </div>
+                  {i < solutions.length - 1 && <div aria-hidden className="mt-9 h-px w-12 bg-sky md:mt-11" />}
+                </Reveal>
               ))}
             </div>
           </div>
