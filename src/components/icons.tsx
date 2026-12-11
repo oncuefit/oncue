@@ -12,6 +12,7 @@ export {
   Link2,
   MapPin,
   MessageCircle,
+  Search,
   Share2,
   Sprout,
 } from "lucide-react";
