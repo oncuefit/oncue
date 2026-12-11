@@ -120,7 +120,7 @@ export default function Home() {
               <>
                 <p className="eyebrow">The waitlist</p>
                 <h2 className="mt-3 font-display text-[1.875rem] leading-[1.1] text-balance md:text-[2.25rem]">
-                  Join us early
+                  Join us early!
                 </h2>
               </>
             }
