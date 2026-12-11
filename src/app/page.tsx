@@ -1,4 +1,3 @@
-import { BadgeCheck, Briefcase, MessageCircle, Sprout } from "@/components/icons";
 import { ProductPeek } from "@/components/product-peek";
 import { RoleCard } from "@/components/role-card";
 import { buttonPrimary, buttonSecondary, sizeDefault, sizeSmall } from "@/components/styles";
@@ -9,25 +8,26 @@ import { roles } from "@/lib/roles";
 // The problem people have today, then how OnCue solves it.
 const solutions = [
   {
-    icon: BadgeCheck,
     problem: "A r\u00e9sum\u00e9 can\u2019t show how you teach.",
-    title: "A profile that gets you found",
-    body: "Formats, certifications and experience in one place, so the right studios find you.",
+    title: "A profile built for instructors",
+    body: "Your formats, certifications and experience in one place.",
   },
   {
-    icon: Sprout,
     problem: "Breaking in is hard when no one knows you yet.",
     title: "A clear path to your first class",
     body: "See which studios hire new instructors and exactly what they\u2019re looking for.",
   },
   {
-    icon: Briefcase,
+    problem: "Great instructors get missed by studios nearby.",
+    title: "Get found by the right studios",
+    body: "Studios search by modality, location and experience, so the right opportunities come to you.",
+  },
+  {
     problem: "Hiring happens in DMs and group chats.",
     title: "Hiring made simple",
     body: "Studios find instructors who fit, from first message to first class.",
   },
   {
-    icon: MessageCircle,
     problem: "Teaching can feel like a solo job.",
     title: "A community that gets it",
     body: "Share wins and swap advice with people who teach.",
@@ -88,19 +88,12 @@ export default function Home() {
             <h2 className="mt-3 max-w-[40rem] font-display text-h1 md:text-[3rem] md:leading-[1.05]">
               Fitness careers run on who you know. We&rsquo;re changing that.
             </h2>
-            <div className="mt-10 grid gap-x-12 gap-y-10 sm:grid-cols-2 md:mt-14 md:gap-y-12">
-              {solutions.map(({ icon: Icon, problem, title, body }) => (
+            <div className="mt-10 grid gap-x-12 gap-y-10 sm:grid-cols-2 md:mt-14 md:gap-y-12 lg:grid-cols-3">
+              {solutions.map(({ problem, title, body }) => (
                 <div key={title} className="border-t border-line pt-6">
                   <p className="font-display text-[1.5rem] leading-tight text-balance md:text-[1.75rem]">{problem}</p>
-                  <div className="mt-4 flex gap-3.5">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-sky-soft text-navy">
-                      <Icon aria-hidden className="size-[18px]" />
-                    </span>
-                    <div>
-                      <h3 className="font-semibold">{title}</h3>
-                      <p className="mt-1 text-navy-muted">{body}</p>
-                    </div>
-                  </div>
+                  <h3 className="mt-4 font-semibold">{title}</h3>
+                  <p className="mt-1 text-navy-muted">{body}</p>
                 </div>
               ))}
             </div>
