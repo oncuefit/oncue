@@ -49,7 +49,7 @@ export default function Home() {
         <section className={`${page} grid items-center gap-12 pt-14 pb-16 md:grid-cols-[1fr_22rem] md:gap-16 md:pt-20 md:pb-24`}>
           <div>
             <p className="eyebrow">Coming soon</p>
-            <h1 className="mt-4 font-display text-display md:text-[4.75rem] md:leading-[0.98]">
+            <h1 className="mt-4 font-display text-display md:text-[4rem] md:leading-[1]">
               For the people behind fitness.
             </h1>
             <p className="mt-5 max-w-[32rem] text-body-lg text-navy-muted">
