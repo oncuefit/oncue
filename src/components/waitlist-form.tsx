@@ -209,7 +209,7 @@ function Done({ email }: { email: string }) {
       <h2
         ref={headingRef}
         tabIndex={-1}
-        className="mt-3 font-display text-h1 outline-none md:text-[3.25rem] md:leading-[1.02]"
+        className="mt-3 font-display text-[1.875rem] leading-[1.1] outline-none md:text-[2.5rem]"
       >
         You&rsquo;re on the list.
       </h2>
