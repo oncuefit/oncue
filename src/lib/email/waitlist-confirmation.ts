@@ -9,7 +9,7 @@ import { roles, type Role } from "@/lib/roles";
 const escapeHtml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
-export async function sendWaitlistConfirmation({ email, role, city }: { email: string; role: Role; city: string }) {
+export async function sendWaitlistConfirmation({ email, role }: { email: string; role: Role }) {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   if (!apiKey) {
     console.warn("[waitlist email] skipped: RESEND_API_KEY is not set");
@@ -21,7 +21,7 @@ export async function sendWaitlistConfirmation({ email, role, city }: { email: s
 
   const heading = "You’re on the list.";
   const paragraphs = [
-    `Thanks for joining the OnCue waitlist as ${asA}. We’ll email you as soon as OnCue opens in ${city}.`,
+    `Thanks for joining the OnCue waitlist as ${asA}. We’ll keep you posted with news and early access as we get closer to launch.`,
     "OnCue is the network for instructors, studios, and everyone in between. Know someone who’d want in? Send them our way.",
   ];
   const footer =

@@ -24,7 +24,7 @@ export function WaitlistCard({ intro }: { intro: ReactNode }) {
   return (
     <div className="rounded-xl border border-line bg-paper p-6 shadow-[0_20px_50px_rgb(18_54_79/0.08)] md:p-12">
       {state.status === "done" ? (
-        <Done city={state.city} email={state.email} />
+        <Done email={state.email} />
       ) : (
         <div className="grid gap-10 md:grid-cols-[18rem_1fr] md:gap-14">
           <div>{intro}</div>
@@ -169,7 +169,7 @@ function WaitlistForm({
   );
 }
 
-function Done({ city, email }: { city: string; email: string }) {
+function Done({ email }: { email: string }) {
   const [copied, setCopied] = useState(false);
   const [canShare, setCanShare] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -214,8 +214,7 @@ function Done({ city, email }: { city: string; email: string }) {
         You&rsquo;re on the list.
       </h2>
       <p className="mt-4 text-body-lg text-navy-muted">
-        We&rsquo;ll email <span className="font-semibold break-all text-navy">{email}</span> the moment OnCue opens
-        {city ? ` in ${city}` : ""}.
+        We&rsquo;ll keep you posted at <span className="font-semibold break-all text-navy">{email}</span>.
       </p>
 
       <div className="mt-8 w-full border-t border-line pt-8">

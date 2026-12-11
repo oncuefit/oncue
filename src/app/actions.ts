@@ -56,10 +56,10 @@ export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promis
     // (Before the v2 SQL update the function returns nothing: no email.)
     const isNew = (await res.json().catch(() => null)) === true;
     if (isNew) {
-      const { email, city } = values;
+      const { email } = values;
       const role = values.role as Role;
       // After the response, so a slow email never slows the signup.
-      after(() => sendWaitlistConfirmation({ email, role, city }));
+      after(() => sendWaitlistConfirmation({ email, role }));
     }
   } catch (err) {
     console.error("Waitlist: network error", err);
