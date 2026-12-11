@@ -1,4 +1,4 @@
-import { BriefcaseIcon, ChatIcon, IdIcon, PinIcon } from "@/components/icons";
+import { BadgeCheck, Briefcase, MapPin, MessageCircle, Sprout } from "@/components/icons";
 import { ProductPeek } from "@/components/product-peek";
 import { RoleCard } from "@/components/role-card";
 import { buttonPrimary, buttonSecondary, sizeDefault, sizeSmall } from "@/components/styles";
@@ -6,24 +6,35 @@ import { WaitlistForm } from "@/components/waitlist-form";
 import { Wordmark } from "@/components/wordmark";
 import { roles } from "@/lib/roles";
 
-const features = [
+// Each row: the problem people have today, and how OnCue solves it.
+const solutions = [
   {
-    icon: IdIcon,
-    title: "A profile that does the talking",
-    body: "Your formats, certifications, experience and links in one professional profile, instead of a résumé nobody reads.",
+    icon: BadgeCheck,
+    problem: "A résumé can\u2019t show how you teach.",
+    title: "A profile built for instructors",
+    body: "Your formats, certifications, experience and class links in one place, so studios see what you bring to the room.",
   },
   {
-    icon: PinIcon,
-    title: "Get found by studios nearby",
-    body: "Studios search by format, area and experience, so the right ones come to you.",
+    icon: Sprout,
+    problem: "Breaking in is hard when no one knows you yet.",
+    title: "A clear path to your first class",
+    body: "Build your profile while you train, see which studios hire new instructors, and know exactly what they\u2019re looking for.",
   },
   {
-    icon: BriefcaseIcon,
-    title: "Hiring without the group chats",
-    body: "Studios post openings, save candidates and track every conversation in one place.",
+    icon: MapPin,
+    problem: "Great instructors get missed by studios nearby.",
+    title: "Get found by the right studios",
+    body: "Studios search by modality, location and experience, so opportunities that match your goals come to you.",
   },
   {
-    icon: ChatIcon,
+    icon: Briefcase,
+    problem: "Hiring happens in DMs, group chats and word of mouth.",
+    title: "Hiring made simple",
+    body: "Studios find instructors who fit their classes and handle hiring from first message to first class.",
+  },
+  {
+    icon: MessageCircle,
+    problem: "Teaching can feel like a solo job.",
     title: "A community that gets it",
     body: "Follow instructors you admire, share wins and swap advice with people who teach.",
   },
@@ -47,25 +58,23 @@ export default function Home() {
         {/* Hero */}
         <section className={`${page} grid items-center gap-12 pt-14 pb-16 md:grid-cols-[1fr_22rem] md:gap-16 md:pt-20 md:pb-24`}>
           <div>
-            <p className="eyebrow">Coming soon · For fitness instructors &amp; studios</p>
-            <h1 className="mt-4 font-display text-display md:text-[4.25rem] md:leading-[0.98]">
-              Where fitness instructors and studios connect, <em>OnCue.</em>
+            <p className="eyebrow">Coming soon</p>
+            <h1 className="mt-4 font-display text-display md:text-[4.75rem] md:leading-[0.98]">
+              For the people behind fitness.
             </h1>
             <p className="mt-5 max-w-[32rem] text-body-lg text-navy-muted">
-              The professional home for your teaching career. Join the waitlist and be first in when we open in your city.
+              The network for instructors, studios, and everyone in between.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <a href="#join" className={`${buttonPrimary} ${sizeDefault}`}>
                 Join the waitlist
               </a>
               <a href="#how" className={`${buttonSecondary} ${sizeDefault}`}>
-                See what&rsquo;s coming
+                See how it works
               </a>
             </div>
           </div>
-          <div className="hidden md:block">
-            <ProductPeek />
-          </div>
+          <ProductPeek />
         </section>
 
         {/* Three ways to use OnCue */}
@@ -78,26 +87,29 @@ export default function Home() {
           </div>
         </section>
 
-        {/* What's coming */}
+        {/* How OnCue solves it */}
         <section id="how" className="bg-paper py-16 md:py-24">
           <div className={page}>
-            <p className="eyebrow">What&rsquo;s coming</p>
-            <h2 className="mt-3 max-w-[38rem] font-display text-h1 md:text-[3rem] md:leading-[1.05]">
-              Your whole teaching career, <em>in one place.</em>
+            <p className="eyebrow">How OnCue helps</p>
+            <h2 className="mt-3 max-w-[40rem] font-display text-h1 md:text-[3rem] md:leading-[1.05]">
+              Fitness careers run on who you know. We&rsquo;re changing that.
             </h2>
-            <div className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 md:mt-14">
-              {features.map(({ icon: Icon, title, body }) => (
-                <div key={title} className="flex gap-4">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-sky-soft text-navy">
-                    <Icon />
-                  </span>
-                  <div>
-                    <h3 className="text-h3 font-semibold">{title}</h3>
-                    <p className="mt-1.5 text-navy-muted">{body}</p>
+            <ul className="mt-10 divide-y divide-line border-y border-line md:mt-14">
+              {solutions.map(({ icon: Icon, problem, title, body }) => (
+                <li key={title} className="grid gap-3 py-7 md:grid-cols-[1fr_1.25fr] md:gap-12 md:py-9">
+                  <p className="font-display text-[1.375rem] leading-snug text-navy-muted md:text-[1.625rem]">{problem}</p>
+                  <div className="flex gap-4">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-sky-soft text-navy">
+                      <Icon aria-hidden className="size-5" />
+                    </span>
+                    <div>
+                      <h3 className="text-h3 font-semibold">{title}</h3>
+                      <p className="mt-1.5 text-navy-muted">{body}</p>
+                    </div>
                   </div>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </section>
 
@@ -107,12 +119,8 @@ export default function Home() {
             <div>
               <p className="eyebrow">The waitlist</p>
               <h2 className="mt-3 font-display text-h1 md:text-[2.75rem]">
-                Be first in when we <em>open.</em>
+                Be first in when we open.
               </h2>
-              <p className="mt-4 text-navy-muted">
-                We&rsquo;re opening city by city. Tell us who you are and where you teach, and we&rsquo;ll invite you as soon as
-                OnCue is live near you.
-              </p>
             </div>
             <WaitlistForm />
           </div>
@@ -121,7 +129,7 @@ export default function Home() {
 
       <footer className={`${page} flex flex-col gap-3 border-t border-line py-8 text-small text-navy-muted sm:flex-row sm:items-center sm:justify-between`}>
         <Wordmark className="text-[1.375rem]" />
-        <p>© {new Date().getFullYear()} OnCue. The career network for fitness instructors and studios.</p>
+        <p>© {new Date().getFullYear()} OnCue. For the people behind fitness.</p>
       </footer>
     </>
   );

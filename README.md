@@ -20,7 +20,11 @@ changing without touching this page.
    `supabase/waitlist.sql` → Run. Safe to run twice.
 2. **Vercel.** Add New → Project → import `oncuefit/oncue` → add the two
    environment variables from `.env.example` (same values as the app) → Deploy.
-3. **Domain.** In that Vercel project → Settings → Domains → add the main
+3. **Confirmation emails.** Run `supabase/waitlist-v2-update.sql` the same way
+   (step 1). In Resend → API Keys, create a key with Sending access for
+   mail.oncuefit.com, and add it to this Vercel project as `RESEND_API_KEY`, then
+   redeploy. Without it signups still work; they just get no email.
+4. **Domain.** In that Vercel project → Settings → Domains → add the main
    domain. At launch, give the app `app.` and switch the buttons here to "Sign up".
 
 ## Develop

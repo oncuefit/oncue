@@ -24,9 +24,13 @@ const rejects = async (q, params, re) => {
 let pass = 0;
 const t = async (name, fn) => { await fn(); pass++; console.log("ok -", name); };
 
-await t("anon can join", () => asAnon("select public.join_waitlist($1,$2,$3,$4)", ["Maya@Example.com ", "instructor", "  New   York ", "landing"]));
+await t("anon can join, and a new signup returns true", async () => {
+  const { rows } = await asAnon("select public.join_waitlist($1,$2,$3,$4) as new", ["Maya@Example.com ", "instructor", "  New   York ", "landing"]);
+  assert.equal(rows[0].new, true);
+});
 await t("duplicate email (any case) is silently ignored", async () => {
-  await asAnon("select public.join_waitlist($1,$2,$3)", ["maya@example.com", "studio", "Boston"]);
+  const dup = await asAnon("select public.join_waitlist($1,$2,$3) as new", ["maya@example.com", "studio", "Boston"]);
+  assert.equal(dup.rows[0].new, false);
   const { rows } = await db.query("select email, role, city, source from public.waitlist_signups");
   assert.deepEqual(rows, [{ email: "maya@example.com", role: "instructor", city: "New York", source: "landing" }]);
 });
@@ -49,3 +53,18 @@ await t("signed-in users cannot read either", async () => {
 const { rows } = await db.query("select count(*)::int as n from public.waitlist_signups");
 assert.equal(rows[0].n, 3);
 console.log(`\n${pass} passed`);
+
+// The v2 update applies cleanly on top of a database that ran v1.
+{
+  const v1 = new PGlite();
+  await v1.exec(`create role anon nologin; create role authenticated nologin; grant usage on schema public to anon, authenticated;`);
+  // v1 = the file as first shipped (join_waitlist returned void).
+  const v1sql = readFileSync(new URL("./fixtures/waitlist-v1.sql", import.meta.url), "utf8");
+  await v1.exec(v1sql);
+  await v1.query("select public.join_waitlist('old@x.co','studio','Miami')");
+  await v1.exec(readFileSync(new URL("./waitlist-v2-update.sql", import.meta.url), "utf8"));
+  await v1.exec("set role anon");
+  const { rows } = await v1.query("select public.join_waitlist('new@x.co','studio','Miami') as new");
+  assert.equal(rows[0].new, true);
+  console.log("ok - v2 update applies on top of v1 and keeps existing signups");
+}

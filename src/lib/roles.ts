@@ -1,21 +1,26 @@
+// Card copy is Eden's value-proposition wording (Dec 2026).
+// Order matters: it's the order on the page and in the form (Eden, Dec 2026).
 export const roles = [
+  {
+    value: "future_instructor",
+    label: "I want to be an instructor",
+    short: "Aspiring instructor",
+    asA: "an aspiring instructor",
+    blurb: "Everything you need to start instructing, all in one place. Know which studios are hiring, and what they're looking for.",
+  },
   {
     value: "instructor",
     label: "I'm an instructor",
     short: "Instructor",
-    blurb: "Show studios your experience, certifications and style, and get found for the classes you want to teach.",
-  },
-  {
-    value: "future_instructor",
-    label: "I want to be an instructor",
-    short: "Future instructor",
-    blurb: "Training now or thinking about it? Build your profile early and be ready for your first class.",
+    asA: "an instructor",
+    blurb: "Find opportunities that match your goals, so your next move is a plan instead of a leap.",
   },
   {
     value: "studio",
     label: "We're a studio",
     short: "Studio",
-    blurb: "Discover instructors near you, see who fits your format, and manage hiring in one place.",
+    asA: "a studio",
+    blurb: "Access our instructor network. Filter to discover talent by modality, location, and experience to build your team with intention.",
   },
 ] as const;
 

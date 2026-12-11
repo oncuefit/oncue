@@ -3,7 +3,7 @@
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 
 import { joinWaitlist, type WaitlistState } from "@/app/actions";
-import { AlertIcon, CheckIcon, roleIcons } from "@/components/icons";
+import { Check, CircleAlert, roleIcons } from "@/components/icons";
 import { buttonPrimary, buttonSecondary, field, sizeDefault, sizeSmall } from "@/components/styles";
 import { PICK_ROLE_EVENT, roles, type Role } from "@/lib/roles";
 
@@ -11,7 +11,7 @@ function FieldError({ id, children }: { id: string; children?: string }) {
   if (!children) return null;
   return (
     <p id={id} className="mt-2 flex items-center gap-1.5 text-small font-medium text-navy">
-      <AlertIcon width={16} height={16} />
+      <CircleAlert aria-hidden className="size-4 shrink-0" />
       {children}
     </p>
   );
@@ -54,7 +54,7 @@ export function WaitlistForm() {
     >
       {err?.message && (
         <div role="alert" className="flex items-start gap-2 rounded-md bg-sand px-4 py-3 text-small font-medium text-navy">
-          <AlertIcon width={18} height={18} className="mt-px shrink-0" />
+          <CircleAlert aria-hidden className="mt-px size-[18px] shrink-0" />
           {err.message}
         </div>
       )}
@@ -78,14 +78,13 @@ export function WaitlistForm() {
                   className="peer sr-only"
                   required
                 />
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-sky-soft text-navy peer-checked:bg-paper">
-                  <Icon />
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sky-soft text-navy peer-checked:bg-paper">
+                  <Icon aria-hidden className="size-[18px]" />
                 </span>
                 <span className="text-small leading-snug font-semibold">{r.label}</span>
-                <CheckIcon
-                  width={16}
-                  height={16}
-                  className="ml-auto hidden text-navy peer-checked:block sm:absolute sm:top-3 sm:right-3"
+                <Check
+                  aria-hidden
+                  className="ml-auto hidden size-4 text-navy peer-checked:block sm:absolute sm:top-3 sm:right-3"
                 />
               </label>
             );
@@ -138,11 +137,10 @@ export function WaitlistForm() {
       </div>
       <input ref={sourceRef} type="hidden" name="source" />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+      <div>
         <button type="submit" disabled={pending} className={`${buttonPrimary} ${sizeDefault}`}>
           {pending ? "Adding you…" : "Join the waitlist"}
         </button>
-        <p className="text-small text-navy-muted">One email when OnCue opens near you. No spam.</p>
       </div>
     </form>
   );
@@ -169,7 +167,7 @@ function Done({ city }: { city: string }) {
   return (
     <div role="status" className="flex flex-col items-start gap-4 py-2">
       <span className="flex size-12 items-center justify-center rounded-full bg-sky-soft text-navy">
-        <CheckIcon width={22} height={22} />
+        <Check aria-hidden className="size-[22px]" />
       </span>
       <h3 className="font-display text-h1">You&rsquo;re on the list.</h3>
       <p className="max-w-[34rem] text-body-lg text-navy-muted">
