@@ -8,7 +8,7 @@ import { roleValues, type Role } from "@/lib/roles";
 export type WaitlistState =
   | { status: "idle" }
   | { status: "error"; message?: string; fields?: Partial<Record<"email" | "role" | "city", string>>; values: Values }
-  | { status: "done"; city: string };
+  | { status: "done"; city: string; email: string };
 
 type Values = { email: string; role: string; city: string };
 
@@ -24,7 +24,7 @@ export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promis
   };
 
   // Honeypot: real people never see or fill this field.
-  if (String(form.get("company") ?? "") !== "") return { status: "done", city: values.city };
+  if (String(form.get("company") ?? "") !== "") return { status: "done", city: values.city, email: values.email };
 
   const fields: Partial<Record<"email" | "role" | "city", string>> = {};
   if (!EMAIL.test(values.email) || values.email.length > 254) fields.email = "Enter a valid email address.";
@@ -66,5 +66,5 @@ export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promis
     return { status: "error", message: "We couldn't add you just now. Please try again in a minute.", values };
   }
 
-  return { status: "done", city: values.city };
+  return { status: "done", city: values.city, email: values.email };
 }

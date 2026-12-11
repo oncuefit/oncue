@@ -1,42 +1,32 @@
-import { BadgeCheck, Briefcase, MapPin, MessageCircle, Sprout } from "@/components/icons";
+import { BadgeCheck, Briefcase, MessageCircle, Sprout } from "@/components/icons";
 import { ProductPeek } from "@/components/product-peek";
 import { RoleCard } from "@/components/role-card";
 import { buttonPrimary, buttonSecondary, sizeDefault, sizeSmall } from "@/components/styles";
-import { WaitlistForm } from "@/components/waitlist-form";
+import { WaitlistCard } from "@/components/waitlist-form";
 import { Wordmark } from "@/components/wordmark";
 import { roles } from "@/lib/roles";
 
-// Each row: the problem people have today, and how OnCue solves it.
+// How OnCue solves it, in a few words each.
 const solutions = [
   {
     icon: BadgeCheck,
-    problem: "A résumé can\u2019t show how you teach.",
-    title: "A profile built for instructors",
-    body: "Your formats, certifications, experience and class links in one place, so studios see what you bring to the room.",
+    title: "A profile that gets you found",
+    body: "Formats, certifications and experience in one place, so the right studios find you.",
   },
   {
     icon: Sprout,
-    problem: "Breaking in is hard when no one knows you yet.",
     title: "A clear path to your first class",
-    body: "Build your profile while you train, see which studios hire new instructors, and know exactly what they\u2019re looking for.",
-  },
-  {
-    icon: MapPin,
-    problem: "Great instructors get missed by studios nearby.",
-    title: "Get found by the right studios",
-    body: "Studios search by modality, location and experience, so opportunities that match your goals come to you.",
+    body: "See which studios hire new instructors and exactly what they\u2019re looking for.",
   },
   {
     icon: Briefcase,
-    problem: "Hiring happens in DMs, group chats and word of mouth.",
     title: "Hiring made simple",
-    body: "Studios find instructors who fit their classes and handle hiring from first message to first class.",
+    body: "Studios find instructors who fit, from first message to first class.",
   },
   {
     icon: MessageCircle,
-    problem: "Teaching can feel like a solo job.",
     title: "A community that gets it",
-    body: "Follow instructors you admire, share wins and swap advice with people who teach.",
+    body: "Share wins and swap advice with people who teach.",
   },
 ];
 
@@ -94,36 +84,32 @@ export default function Home() {
             <h2 className="mt-3 max-w-[40rem] font-display text-h1 md:text-[3rem] md:leading-[1.05]">
               Fitness careers run on who you know. We&rsquo;re changing that.
             </h2>
-            <ul className="mt-10 divide-y divide-line border-y border-line md:mt-14">
-              {solutions.map(({ icon: Icon, problem, title, body }) => (
-                <li key={title} className="grid gap-3 py-7 md:grid-cols-[1fr_1.25fr] md:gap-12 md:py-9">
-                  <p className="font-display text-[1.375rem] leading-snug text-navy-muted md:text-[1.625rem]">{problem}</p>
-                  <div className="flex gap-4">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-sky-soft text-navy">
-                      <Icon aria-hidden className="size-5" />
-                    </span>
-                    <div>
-                      <h3 className="text-h3 font-semibold">{title}</h3>
-                      <p className="mt-1.5 text-navy-muted">{body}</p>
-                    </div>
+            <div className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 md:mt-14">
+              {solutions.map(({ icon: Icon, title, body }) => (
+                <div key={title} className="flex gap-4">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-sky-soft text-navy">
+                    <Icon aria-hidden className="size-5" />
+                  </span>
+                  <div>
+                    <h3 className="text-h3 font-semibold">{title}</h3>
+                    <p className="mt-1.5 text-navy-muted">{body}</p>
                   </div>
-                </li>
+                </div>
               ))}
-            </ul>
+            </div>
           </div>
         </section>
 
         {/* Waitlist */}
         <section id="join" className={`${page} py-16 md:py-24`}>
-          <div className="grid gap-10 rounded-xl border border-line bg-paper p-6 shadow-[0_20px_50px_rgb(18_54_79/0.08)] md:grid-cols-[18rem_1fr] md:gap-14 md:p-12">
-            <div>
-              <p className="eyebrow">The waitlist</p>
-              <h2 className="mt-3 font-display text-h1 md:text-[2.75rem]">
-                Be first in when we open.
-              </h2>
-            </div>
-            <WaitlistForm />
-          </div>
+          <WaitlistCard
+            intro={
+              <>
+                <p className="eyebrow">The waitlist</p>
+                <h2 className="mt-3 font-display text-h1 md:text-[2.75rem]">Be first in when we open.</h2>
+              </>
+            }
+          />
         </section>
       </main>
 

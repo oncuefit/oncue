@@ -9,8 +9,10 @@ export {
   Check,
   CircleAlert,
   Hourglass,
+  Link2,
   MapPin,
   MessageCircle,
+  Share2,
   Sprout,
 } from "lucide-react";
 
