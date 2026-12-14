@@ -68,3 +68,56 @@ console.log(`\n${pass} passed`);
   assert.equal(rows[0].new, true);
   console.log("ok - v2 update applies on top of v1 and keeps existing signups");
 }
+
+// Admin page: only accounts on private.waitlist_admins can read the list.
+{
+  const a = new PGlite();
+  await a.exec(`
+    create role anon nologin; create role authenticated nologin;
+    grant usage on schema public to anon, authenticated;
+    -- Minimal stand-in for Supabase's auth schema.
+    create schema auth; grant usage on schema auth to anon, authenticated;
+    create table auth.users (id uuid primary key, email text);
+    create function auth.uid() returns uuid language sql stable as
+      $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+    grant execute on function auth.uid() to anon, authenticated;
+    insert into auth.users values
+      ('00000000-0000-0000-0000-00000000000a', 'founder@oncuefit.com'),
+      ('00000000-0000-0000-0000-00000000000b', 'someone@example.com');
+  `);
+  await a.exec(readFileSync(new URL("./waitlist.sql", import.meta.url), "utf8"));
+  const adminSql = readFileSync(new URL("./waitlist-admin.sql", import.meta.url), "utf8");
+  await a.exec(adminSql);
+  await a.exec(adminSql); // re-runnable
+  await a.query("select public.join_waitlist('one@x.co','studio','Miami','ig')");
+  await a.query("select public.join_waitlist('two@x.co','instructor','Austin')");
+
+  const as = async (role, sub, q) => {
+    await a.exec(`set role ${role}`);
+    await a.query("select set_config('request.jwt.claim.sub', $1, false)", [sub ?? ""]);
+    try { return await a.query(q); } finally { await a.exec("reset role"); }
+  };
+  const call = "select public.waitlist_admin_signups() as list";
+  const founder = "00000000-0000-0000-0000-00000000000a";
+  const other = "00000000-0000-0000-0000-00000000000b";
+  let n = 0;
+  const ok = async (name, fn) => { await fn(); n++; console.log("ok -", name); };
+
+  await ok("admin list starts empty: even the founder is refused", () => assert.rejects(as("authenticated", founder, call), /not_admin/));
+  await a.exec(`insert into private.waitlist_admins (user_id) select id from auth.users where lower(email) = lower('Founder@OnCueFit.com') on conflict do nothing;`);
+  await a.exec(`insert into private.waitlist_admins (user_id) select id from auth.users where lower(email) = lower('founder@oncuefit.com') on conflict do nothing;`);
+  await ok("an added admin sees every signup, newest first", async () => {
+    const { rows } = await as("authenticated", founder, call);
+    assert.deepEqual(rows[0].list.map((r) => r.email), ["two@x.co", "one@x.co"]);
+    assert.equal(rows[0].list[1].source, "ig");
+  });
+  await ok("another signed-in account is refused", () => assert.rejects(as("authenticated", other, call), /not_admin/));
+  await ok("signed-out visitors can't call it", () => assert.rejects(as("anon", null, call), /permission denied/));
+  await ok("nobody can read the admin list itself", () => assert.rejects(as("authenticated", founder, "select * from private.waitlist_admins"), /permission denied/));
+  await ok("the signups table is still locked for admins too", () => assert.rejects(as("authenticated", founder, "select * from public.waitlist_signups"), /permission denied/));
+  await ok("removing an admin takes access away", async () => {
+    await a.exec(`delete from private.waitlist_admins where user_id = '${founder}'`);
+    await assert.rejects(as("authenticated", founder, call), /not_admin/);
+  });
+  console.log(`${n} admin checks passed`);
+}
