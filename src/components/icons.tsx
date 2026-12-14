@@ -8,6 +8,7 @@ export {
   Briefcase,
   Check,
   CircleAlert,
+  Download,
   Hourglass,
   Link2,
   MapPin,
