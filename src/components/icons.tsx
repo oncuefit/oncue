@@ -8,6 +8,7 @@ export {
   Check,
   ChevronDown,
   CircleAlert,
+  Download,
   Hourglass,
   Link2,
   MapPin,
