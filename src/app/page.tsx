@@ -1,44 +1,37 @@
-import { BadgeCheck, Briefcase, MapPin, MessageCircle, Sprout } from "@/components/icons";
+import { CurrentYear } from "@/components/current-year";
 import { ProductPeek } from "@/components/product-peek";
 import { RoleCard } from "@/components/role-card";
+import { CONTACT_EMAIL, INSTAGRAM_URL, InstagramIcon, MailIcon, TIKTOK_URL, TikTokIcon } from "@/components/social";
+import { SolutionRows } from "@/components/solution-rows";
 import { buttonPrimary, buttonSecondary, sizeDefault, sizeSmall } from "@/components/styles";
 import { WaitlistCard } from "@/components/waitlist-form";
 import { Wordmark } from "@/components/wordmark";
 import { roles } from "@/lib/roles";
 
-// Each row: the problem people have today, and how OnCue solves it.
+// Each row: the problem people have today (red), how OnCue solves it (bold),
+// and more detail when the row is opened.
 const solutions = [
   {
-    icon: BadgeCheck,
-    problem: "A résumé can\u2019t show how you teach.",
-    title: "A profile built for instructors",
-    body: "Your formats, certifications, experience and class links in one place, so studios see what you bring to the room.",
+    problem: "Find the opportunities you\u2019d never hear about",
+    title: "Connect directly with studios who are hiring",
+    body: "See what roles are open and what experience they require.",
   },
   {
-    icon: Sprout,
-    problem: "Breaking in is hard when no one knows you yet.",
-    title: "A clear path to your first class",
-    body: "Build your profile while you train, see which studios hire new instructors, and know exactly what they\u2019re looking for.",
+    problem: "A resume doesn\u2019t show how you teach",
+    title: "One profile with everything studios care about",
+    body: "Your availability, modalities, certifications, experience and playlists, all in one place. Show your style, not just a resume.",
   },
   {
-    icon: MapPin,
-    problem: "Great instructors get missed by studios nearby.",
-    title: "Get found by the right studios",
-    body: "Studios search by modality, location and experience, so opportunities that match your goals come to you.",
+    problem: "Studio hiring runs on word of mouth, talent poaching, and Instagram DMs",
+    title: "Build your instructing team, all in one place",
+    body: "Discover instructors by modality, location and experience. Outreach and audition scheduling happen in the app.",
   },
   {
-    icon: Briefcase,
-    problem: "Hiring happens in DMs, group chats and word of mouth.",
-    title: "Hiring made simple",
-    body: "Studios find instructors who fit their classes and handle hiring from first message to first class.",
-  },
-  {
-    icon: MessageCircle,
-    problem: "Teaching can feel like a solo job.",
+    problem: "Instructing can feel like a solo job",
     title: "A community that gets it",
-    body: "Follow instructors you admire, share wins and swap advice with people who teach.",
+    body: "Follow instructors you love, share wins and swap advice with people who teach across NYC.",
   },
-];
+] as const;
 
 const page = "mx-auto w-full max-w-[70rem] px-5 md:px-10";
 
@@ -49,9 +42,21 @@ export default function Home() {
         <a href="#top" aria-label="OnCue home">
           <Wordmark />
         </a>
-        <a href="#join" className={`${buttonPrimary} ${sizeSmall}`}>
-          Join the waitlist
-        </a>
+        <div className="flex items-center gap-3">
+          <a
+            href={INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="OnCue on Instagram (opens in a new tab)"
+            className="flex size-11 items-center justify-center rounded-full border border-navy text-navy transition-colors hover:bg-navy hover:text-ivory md:size-10"
+          >
+            <InstagramIcon className="size-[18px]" />
+          </a>
+          {/* Phones: the hero's own button is right below, so the header keeps just the icon. */}
+          <a href="#join" className={`${buttonPrimary} ${sizeSmall} max-md:hidden`}>
+            Join the waitlist
+          </a>
+        </div>
       </header>
 
       <main id="top">
@@ -78,59 +83,73 @@ export default function Home() {
         </section>
 
         {/* Three ways to use OnCue */}
-        <section className={`${page} border-t border-line pt-10 pb-16 md:pt-12 md:pb-24`}>
-          <h2 className="eyebrow">How will you use OnCue?</h2>
-          <div className="mt-5 grid gap-3.5 md:grid-cols-3">
-            {roles.map((r) => (
-              <RoleCard key={r.value} role={r} />
-            ))}
+        <section className="bg-navy">
+          <div className={`${page} py-16 md:py-24`}>
+            <h2 className="text-eyebrow font-semibold tracking-[0.14em] text-sky-soft uppercase">How will you use OnCue?</h2>
+            <div className="mt-5 grid gap-3.5 md:grid-cols-3">
+              {roles.map((r) => (
+                <RoleCard key={r.value} role={r} />
+              ))}
+            </div>
           </div>
         </section>
 
         {/* How OnCue solves it */}
-        <section id="how" className="bg-paper py-16 md:py-24">
+        <section id="how" className="py-16 md:py-24">
           <div className={page}>
-            <p className="eyebrow">How OnCue helps</p>
-            <h2 className="mt-3 max-w-[40rem] font-display text-[1.875rem] leading-[1.1] md:text-[2.375rem] md:leading-[1.08]">
-              Fitness careers run on who you know. We&rsquo;re changing that.
+            <h2 className="font-display text-[2.375rem] leading-[1.08] md:text-[3rem] md:leading-[1.05]">
+              Making careers in fitness as inclusive as fitness itself.
             </h2>
-            <ul className="mt-10 divide-y divide-line border-y border-line md:mt-14">
-              {solutions.map(({ icon: Icon, problem, title, body }) => (
-                <li key={title} className="grid gap-3 py-7 md:grid-cols-[1fr_1.25fr] md:gap-12 md:py-9">
-                  <p className="font-display text-[1.25rem] leading-snug text-navy-muted md:text-[1.375rem]">{problem}</p>
-                  <div className="flex gap-4">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-sky-soft text-navy">
-                      <Icon aria-hidden className="size-5" />
-                    </span>
-                    <div>
-                      <h3 className="text-h3 font-semibold">{title}</h3>
-                      <p className="mt-1.5 text-navy-muted">{body}</p>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <div className="mt-10 max-w-[47.5rem] md:mt-14">
+              <SolutionRows items={solutions} />
+            </div>
           </div>
         </section>
 
         {/* Waitlist */}
-        <section id="join" className={`${page} py-16 md:py-24`}>
-          <WaitlistCard
-            intro={
-              <>
-                <p className="eyebrow">The waitlist</p>
-                <h2 className="mt-3 font-display text-[1.875rem] leading-[1.1] text-balance md:text-[2.25rem]">
-                  Join us early!
-                </h2>
-              </>
-            }
-          />
+        <section id="join" className="bg-navy">
+          <div className={`${page} py-16 md:py-24`}>
+            <WaitlistCard
+              intro={
+                <>
+                  <p className="eyebrow">The waitlist</p>
+                  <h2 className="mt-3 font-display text-[1.875rem] leading-[1.1] text-balance md:text-[2.25rem]">
+                    Join us early
+                  </h2>
+                </>
+              }
+            />
+          </div>
         </section>
       </main>
 
-      <footer className={`${page} flex flex-col gap-3 border-t border-line py-8 text-small text-navy-muted sm:flex-row sm:items-center sm:justify-between`}>
-        <Wordmark className="text-[1.375rem]" />
-        <p>© {new Date().getFullYear()} OnCue. For the people behind fitness.</p>
+      <footer className={page}>
+        <div className="flex flex-col gap-4 border-t border-line py-8 text-small text-navy-muted md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-6">
+          <Wordmark className="h-7 self-start md:self-auto" />
+          <ul className="flex flex-wrap items-center gap-x-5">
+            {[
+              { href: INSTAGRAM_URL, Icon: InstagramIcon, label: "@oncue.fit", name: "Instagram" },
+              { href: TIKTOK_URL, Icon: TikTokIcon, label: "@oncue.fit", name: "TikTok" },
+              { href: `mailto:${CONTACT_EMAIL}`, Icon: MailIcon, label: CONTACT_EMAIL, name: "Email" },
+            ].map(({ href, Icon, label, name }) => (
+              <li key={name}>
+                <a
+                  href={href}
+                  // Social profiles open in a new tab so the waitlist stays open; email opens the mail app.
+                  {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  className="inline-flex min-h-11 items-center gap-2 text-[0.8125rem] font-semibold text-navy hover:underline hover:underline-offset-4"
+                >
+                  <Icon className="size-[18px]" />
+                  <span className="sr-only">{name}: </span>
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="text-[0.8125rem]">
+            © <CurrentYear /> ONCUE FIT LLC. For the people behind fitness.
+          </p>
+        </div>
       </footer>
     </>
   );

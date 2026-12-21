@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { joinWaitlist, type WaitlistState } from "@/app/actions";
+import { CityField } from "@/components/city-field";
 import { Check, CircleAlert, Link2, roleIcons, Share2 } from "@/components/icons";
 import { buttonPrimary, buttonSecondary, field, sizeDefault } from "@/components/styles";
 import { PICK_ROLE_EVENT, roles, type Role } from "@/lib/roles";
@@ -83,7 +84,7 @@ function WaitlistForm({
       )}
 
       <fieldset>
-        <legend className="mb-3 text-small font-semibold">I am…</legend>
+        <legend className="sr-only">I am…</legend>
         <div className="grid gap-2.5 sm:grid-cols-3" aria-describedby={err?.fields?.role ? "role-error" : undefined}>
           {roles.map((r) => {
             const Icon = roleIcons[r.value];
@@ -136,17 +137,11 @@ function WaitlistForm({
         </div>
         <div>
           <label htmlFor="city" className="mb-2 block text-small font-semibold">City</label>
-          <input
-            id="city"
-            name="city"
-            type="text"
-            autoComplete="address-level2"
-            placeholder="e.g. Brooklyn, NY"
-            defaultValue={values?.city}
-            aria-invalid={!!err?.fields?.city || undefined}
-            aria-describedby={err?.fields?.city ? "city-error" : undefined}
-            className={field}
-            required
+          <CityField
+            defaultCity={values?.city}
+            defaultTyped={values?.cityTyped}
+            error={err?.fields?.city}
+            errorId="city-error"
           />
           <FieldError id="city-error">{err?.fields?.city}</FieldError>
         </div>
@@ -162,7 +157,7 @@ function WaitlistForm({
 
       <div>
         <button type="submit" disabled={pending} className={`${buttonPrimary} ${sizeDefault}`}>
-          {pending ? "Adding you…" : "Join the waitlist"}
+          {pending ? "Adding you…" : "Submit"}
         </button>
       </div>
     </form>

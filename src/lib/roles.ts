@@ -20,7 +20,7 @@ export const roles = [
     label: "We're a studio",
     short: "Studio",
     asA: "a studio",
-    blurb: "Access our instructor network. Filter to discover talent by modality, location, and experience to build your team with intention.",
+    blurb: "Access our instructor network to source and build your team with intention. Filter to discover talent by modality, location, and experience.",
   },
 ] as const;
 

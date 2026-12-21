@@ -4,14 +4,13 @@ import { Building2, Sprout, UserRound } from "lucide-react";
 
 export {
   ArrowRight,
-  BadgeCheck,
-  Briefcase,
+  Bookmark,
   Check,
+  ChevronDown,
   CircleAlert,
   Hourglass,
   Link2,
   MapPin,
-  MessageCircle,
   Search,
   Share2,
   Sprout,

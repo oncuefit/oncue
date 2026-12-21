@@ -1,9 +1,6 @@
-// Text wordmark, as in the app. The burgundy full stop is the one place the
-// accent appears in the brand mark.
-export function Wordmark({ className = "" }: { className?: string }) {
-  return (
-    <span className={`font-display text-[1.75rem] leading-none text-navy ${className}`}>
-      OnCue<span className="text-burgundy">.</span>
-    </span>
-  );
+// The OnCue wordmark (public/oncue-wordmark.svg), as in the Dec 2026 mockup.
+// Height comes from the caller (34px in the header, 28px in the footer).
+export function Wordmark({ className = "h-[34px]" }: { className?: string }) {
+  // eslint-disable-next-line @next/next/no-img-element -- a small static SVG
+  return <img src="/oncue-wordmark.svg" alt="OnCue" width={2522} height={1039} className={`block w-auto ${className}`} />;
 }
