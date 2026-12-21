@@ -11,6 +11,13 @@ changing without touching this page.
   `waitlist_signups` (email, role, city, source). The website can only *add*
   people, through `join_waitlist()`; nobody can read the list from the web.
   You read it in Supabase → Table Editor → `waitlist_signups`.
+- The City field suggests cities from a built-in list (`src/lib/us-cities.data.ts`,
+  US places with 10,000+ people, from GeoNames, CC BY 4.0) and saves them as
+  "City, ST". Nicknames (nyc, philly, atl…) live in `src/lib/us-cities.ts`.
+  "My city isn't listed" lets people type anything. To rebuild the list:
+  `npm i --no-save all-the-cities@3.1.0 && node scripts/build-us-cities.cjs`.
+- Hero headshots go in `public/peek/` and are switched on in
+  `src/components/product-peek.tsx` (`people`); without a photo a card shows initials.
 - `source` records a campaign link's `utm_source` / `utm_campaign` (or `?ref=`),
   else the referring site, so you can see which posts bring people in.
 

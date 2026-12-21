@@ -10,7 +10,7 @@ export type WaitlistState =
   | { status: "error"; message?: string; fields?: Partial<Record<"email" | "role" | "city", string>>; values: Values }
   | { status: "done"; city: string; email: string };
 
-type Values = { email: string; role: string; city: string };
+type Values = { email: string; role: string; city: string; cityTyped?: string };
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -21,6 +21,7 @@ export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promis
     email: String(form.get("email") ?? "").trim(),
     role: String(form.get("role") ?? ""),
     city: String(form.get("city") ?? "").trim().replace(/\s+/g, " "),
+    cityTyped: String(form.get("city_typed") ?? "").trim().slice(0, 120),
   };
 
   // Honeypot: real people never see or fill this field.
@@ -29,7 +30,11 @@ export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promis
   const fields: Partial<Record<"email" | "role" | "city", string>> = {};
   if (!EMAIL.test(values.email) || values.email.length > 254) fields.email = "Enter a valid email address.";
   if (!roleValues.includes(values.role as Role)) fields.role = "Choose the option that fits you best.";
-  if (values.city.length < 2 || values.city.length > 120) fields.city = "Tell us which city you're in.";
+  // The City field saves a city picked from its list as "City, ST"; something
+  // typed but not picked arrives empty, with what was typed in city_typed.
+  if (!values.city && values.cityTyped)
+    fields.city = "Choose your city from the list, or pick “My city isn’t listed”.";
+  else if (values.city.length < 2 || values.city.length > 120) fields.city = "Tell us which city you're in.";
   if (Object.keys(fields).length) return { status: "error", fields, values };
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
