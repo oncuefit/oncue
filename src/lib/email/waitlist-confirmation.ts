@@ -1,6 +1,6 @@
 import "server-only";
 
-import { CONTACT_EMAIL, INSTAGRAM_URL } from "@/components/social";
+import { INSTAGRAM_URL, TIKTOK_URL } from "@/components/social";
 import { roles, type Role } from "@/lib/roles";
 
 // "You're on the list" email, sent once per new signup through Resend (the
@@ -22,6 +22,9 @@ export async function sendWaitlistConfirmation({ email, role }: { email: string;
   const siteUrl = (process.env.SITE_URL?.trim() || "https://oncuefit.com").replace(/\/$/, "");
   const asA = roles.find((r) => r.value === role)?.asA ?? "a member";
 
+  // Inbox: subject, then this preview line ("You’re OnCue - Your spot on the waitlist is saved.").
+  const subject = "You’re OnCue";
+  const preview = "Your spot on the waitlist is saved.";
   const heading = "You’re on the list.";
   const paragraphs = [
     `Thanks for joining the OnCue waitlist as ${asA}. We’ll keep you posted with news and early access as we get closer to launch.`,
@@ -31,23 +34,23 @@ export async function sendWaitlistConfirmation({ email, role }: { email: string;
     "You’re receiving this because this address joined the OnCue waitlist. If that wasn’t you, you can ignore this email.";
 
   // Same look as the app's emails (oncue-web src/lib/email/layout.ts).
-  const html = `<div style="background:#F3F0E9;padding:32px 20px;font-family:Helvetica,Arial,sans-serif;color:#12364F;">
+  const html = `<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#F3F0E9;opacity:0;">${escapeHtml(preview)}&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div><div style="background:#F3F0E9;padding:32px 20px;font-family:Helvetica,Arial,sans-serif;color:#12364F;">
   <div style="max-width:480px;margin:0 auto;">
-    <p style="font-family:Georgia,'Times New Roman',serif;font-size:28px;margin:0 0 24px;">OnCue<span style="color:#8F1D24;">.</span></p>
+    <p style="margin:0 0 24px;"><img src="${escapeHtml(siteUrl)}/email/oncue-wordmark.png" width="83" height="34" alt="OnCue" style="display:block;border:0;width:83px;height:34px;font-family:Georgia,'Times New Roman',serif;font-size:28px;color:#12364F;"></p>
     <h1 style="font-family:Georgia,'Times New Roman',serif;font-weight:normal;font-size:26px;line-height:1.2;margin:0 0 16px;">${escapeHtml(heading)}</h1>
     ${paragraphs.map((p) => `<p style="font-size:16px;line-height:1.55;margin:0 0 16px;">${escapeHtml(p)}</p>`).join("\n    ")}
     <p style="margin:8px 0 28px;"><a href="${escapeHtml(siteUrl)}" style="display:inline-block;background:#69AFC1;color:#12364F;font-weight:bold;font-size:16px;text-decoration:none;padding:14px 28px;border-radius:999px;">Visit OnCue</a></p>
-    <p style="font-size:16px;line-height:1.55;margin:0 0 24px;">Questions? Reply to this email, or reach us at <a href="mailto:${CONTACT_EMAIL}" style="color:#12364F;font-weight:bold;">${CONTACT_EMAIL}</a> or <a href="${INSTAGRAM_URL}" style="color:#12364F;font-weight:bold;">@oncue.fit</a> on Instagram.</p>
+    <p style="font-size:16px;line-height:1.55;margin:0 0 24px;">Questions? Reply to this email.<br>Follow along on <a href="${INSTAGRAM_URL}" style="color:#12364F;font-weight:bold;">Instagram</a> and <a href="${TIKTOK_URL}" style="color:#12364F;font-weight:bold;">TikTok</a>!</p>
     <p style="font-size:13px;line-height:1.5;color:#4A6576;margin:0;">${escapeHtml(footer)}</p>
   </div>
 </div>`;
-  const text = [heading, "", ...paragraphs.flatMap((p) => [p, ""]), `Visit OnCue: ${siteUrl}`, "", `Questions? Reply to this email, or reach us at ${CONTACT_EMAIL} or @oncue.fit on Instagram (${INSTAGRAM_URL}).`, "", footer].join("\n");
+  const text = [preview, "", heading, "", ...paragraphs.flatMap((p) => [p, ""]), `Visit OnCue: ${siteUrl}`, "", "Questions? Reply to this email.", `Follow along on Instagram (${INSTAGRAM_URL}) and TikTok (${TIKTOK_URL})!`, "", footer].join("\n");
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, reply_to: replyTo, to: [email], subject: "You’re on the OnCue waitlist", html, text }),
+      body: JSON.stringify({ from, reply_to: replyTo, to: [email], subject, html, text }),
       signal: AbortSignal.timeout(8000),
       cache: "no-store",
     });

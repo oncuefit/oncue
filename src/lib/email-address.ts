@@ -20,23 +20,54 @@ export function isValidEmail(email: string): boolean {
   return /^(?:[a-z0-9-]+\.)+[a-z]{2,}$/i.test(domain) && !domain.split(".").some((p) => p.startsWith("-") || p.endsWith("-"));
 }
 
-// Common misspellings of the big email providers -> the right spelling.
-const FIXES: Record<string, string> = {
-  "gmial.com": "gmail.com", "gmal.com": "gmail.com", "gmai.com": "gmail.com", "gamil.com": "gmail.com",
-  "gnail.com": "gmail.com", "gmaill.com": "gmail.com", "gmail.co": "gmail.com", "gmail.cm": "gmail.com",
-  "gmail.con": "gmail.com", "gmail.om": "gmail.com", "gmail.comm": "gmail.com", "gmali.com": "gmail.com",
-  "hotmial.com": "hotmail.com", "hotmal.com": "hotmail.com", "hotmai.com": "hotmail.com", "hotmail.co": "hotmail.com",
-  "hotmail.con": "hotmail.com", "hotmali.com": "hotmail.com",
-  "yaho.com": "yahoo.com", "yahooo.com": "yahoo.com", "yahoo.co": "yahoo.com", "yahoo.con": "yahoo.com", "yhoo.com": "yahoo.com",
-  "iclod.com": "icloud.com", "icoud.com": "icloud.com", "icloud.co": "icloud.com", "icloud.con": "icloud.com", "iclould.com": "icloud.com",
-  "outlok.com": "outlook.com", "outloo.com": "outlook.com", "outlook.co": "outlook.com", "outlook.con": "outlook.com", "outllook.com": "outlook.com",
-  "aol.co": "aol.com", "aol.con": "aol.com",
-};
+// Big email providers whose misspellings we catch. Real look-alike domains
+// (mail.com, gmx.com, ymail.com, email.com, me.com, mac.com…) are never
+// "corrected" into these.
+const PROVIDERS = ["gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "icloud.com", "aol.com"];
+const REAL = new Set([
+  ...PROVIDERS, "mail.com", "email.com", "gmx.com", "ymail.com", "me.com", "mac.com", "live.com", "msn.com",
+  "aim.com", "proton.me", "protonmail.com", "hey.com", "fastmail.com", "zoho.com", "comcast.net", "verizon.net",
+  "att.net", "sbcglobal.net", "googlemail.com", "rocketmail.com",
+]);
+const TLD_TYPOS = new Set(["co", "cm", "om", "con", "comm", "cmo", "ocm", "vom", "xom", "c", "cpm", "coom"]);
 
-// "name@gmial.com" -> "name@gmail.com"; null when there's nothing to suggest.
+// Edit distance where swapping two neighbouring letters counts as one slip.
+function distance(a: string, b: string): number {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  return d[a.length][b.length];
+}
+const squeeze = (s: string) => s.replace(/(.)\1+/g, "$1"); // "gamilll" -> "gamil"
+
+// "name@gamilll.com" -> "name@gmail.com"; null when there's nothing to suggest.
 export function suggestEmail(email: string): string | null {
   const at = email.lastIndexOf("@");
   if (at < 1) return null;
-  const fix = FIXES[email.slice(at + 1).toLowerCase()];
-  return fix ? `${email.slice(0, at)}@${fix}` : null;
+  const domain = email.slice(at + 1).toLowerCase();
+  if (REAL.has(domain)) return null;
+  const dot = domain.indexOf(".");
+  const name = dot === -1 ? domain : domain.slice(0, dot);
+  const ending = dot === -1 ? "" : domain.slice(dot + 1);
+  // Only guess when the ending is .com or a slip of it ("con", "cm"…); other
+  // endings (yahoo.co.uk, school.edu) are left alone.
+  if (ending !== "com" && !TLD_TYPOS.has(ending)) return null;
+  let best: string | null = null;
+  let bestScore = 3;
+  for (const p of PROVIDERS) {
+    const pName = p.slice(0, p.indexOf("."));
+    const score = Math.min(distance(name, pName), distance(squeeze(name), squeeze(pName)));
+    const allowed = pName.length <= 3 ? 1 : 2;
+    if (score <= allowed && score < bestScore) {
+      best = p;
+      bestScore = score;
+    }
+  }
+  if (!best || `${name}.${ending}` === best) return null;
+  return `${email.slice(0, at)}@${best}`;
 }

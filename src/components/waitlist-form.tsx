@@ -42,16 +42,45 @@ export function WaitlistCard({ intro }: { intro: ReactNode }) {
 // doesn't use them). Keep fbclid/ttclid if Meta or TikTok ads ever need them.
 const TRACKERS = ["igsh", "igshid", "fbclid", "ttclid"];
 
-// Email box: tidies stray punctuation when you leave the field, and offers a
-// one-tap fix for common misspellings ("Did you mean name@gmail.com?").
-function EmailField({ defaultValue, error }: { defaultValue?: string; error?: string }) {
+// Email box: tidies stray punctuation when you leave the field. On Submit, a
+// likely misspelling pauses the form once to ask "Did you mean
+// name@gmail.com?" (tap to fix); pressing Submit again keeps what they typed.
+// The question appears on Submit, not when leaving the field, so the Submit
+// button never jumps out from under a click.
+function EmailField({
+  defaultValue,
+  error,
+  holdRef,
+}: {
+  defaultValue?: string;
+  error?: string;
+  holdRef: React.RefObject<(() => boolean) | null>;
+}) {
   const [value, setValue] = useState(defaultValue ?? "");
   const [suggestion, setSuggestion] = useState<string | null>(null);
-  const check = (v: string) => {
+  const [held, setHeld] = useState(false);
+  const shownFor = useRef<string | null>(null);
+  const tipRef = useRef<HTMLButtonElement>(null);
+  const tidy = (v: string) => {
     const cleaned = cleanEmail(v);
     if (cleaned !== v) setValue(cleaned);
-    setSuggestion(suggestEmail(cleaned));
+    return cleaned;
   };
+  // Called by the form on Submit: true means "wait, show the suggestion first".
+  useEffect(() => {
+    holdRef.current = () => {
+      const input = document.getElementById("email") as HTMLInputElement | null;
+      const typed = tidy(input?.value ?? value);
+      if (shownFor.current === typed && held) return false; // already asked once: keep theirs
+      const s = suggestEmail(typed);
+      if (!s) return false;
+      setSuggestion(s);
+      shownFor.current = typed;
+      setHeld(true);
+      requestAnimationFrame(() => tipRef.current?.focus());
+      return true;
+    };
+  });
   const describedBy = [error ? "email-error" : null, suggestion ? "email-suggestion" : null].filter(Boolean).join(" ") || undefined;
   return (
     <>
@@ -66,8 +95,9 @@ function EmailField({ defaultValue, error }: { defaultValue?: string; error?: st
         onChange={(e) => {
           setValue(e.target.value);
           if (suggestion) setSuggestion(null);
+          setHeld(false);
         }}
-        onBlur={(e) => check(e.target.value)}
+        onBlur={(e) => tidy(e.target.value)}
         aria-invalid={!!error || undefined}
         aria-describedby={describedBy}
         className={field}
@@ -77,16 +107,19 @@ function EmailField({ defaultValue, error }: { defaultValue?: string; error?: st
         <p id="email-suggestion" className="mt-2 text-small text-navy" aria-live="polite">
           Did you mean{" "}
           <button
+            ref={tipRef}
             type="button"
             className="font-semibold break-all underline underline-offset-[3px]"
             onClick={() => {
               setValue(suggestion);
               setSuggestion(null);
+              setHeld(false);
+              shownFor.current = null;
             }}
           >
             {suggestion}
           </button>
-          ?
+          ? <span className="text-navy-muted">Tap it to fix, or press Submit again to keep yours.</span>
         </p>
       )}
     </>
@@ -121,6 +154,7 @@ function WaitlistForm({
 }) {
   const [role, setRole] = useState<Role | "">("");
   const sourceRef = useRef<HTMLInputElement>(null);
+  const holdForEmailTypo = useRef<(() => boolean) | null>(null);
 
   // Role cards further up the page pre-select a role here.
   useEffect(() => {
@@ -143,6 +177,7 @@ function WaitlistForm({
       // keeps everything the person already chose.
       onSubmit={(e) => {
         e.preventDefault();
+        if (holdForEmailTypo.current?.()) return; // show "Did you mean…?" first
         const data = new FormData(e.currentTarget);
         startTransition(() => action(data));
       }}
@@ -191,7 +226,7 @@ function WaitlistForm({
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="email" className="mb-2 block text-small font-semibold">Email</label>
-          <EmailField defaultValue={values?.email} error={err?.fields?.email} />
+          <EmailField defaultValue={values?.email} error={err?.fields?.email} holdRef={holdForEmailTypo} />
           <FieldError id="email-error">{err?.fields?.email}</FieldError>
         </div>
         <div>
