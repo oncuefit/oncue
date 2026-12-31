@@ -2,6 +2,7 @@
 
 import { after } from "next/server";
 
+import { cleanEmail, isValidEmail } from "@/lib/email-address";
 import { sendWaitlistConfirmation } from "@/lib/email/waitlist-confirmation";
 import { roleValues, type Role } from "@/lib/roles";
 
@@ -12,13 +13,12 @@ export type WaitlistState =
 
 type Values = { email: string; role: string; city: string; cityTyped?: string };
 
-const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 // Adds someone to the waitlist via the database's join_waitlist() function.
 // The website's key can only call that function: it can't read the list.
 export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promise<WaitlistState> {
   const values: Values = {
-    email: String(form.get("email") ?? "").trim(),
+    email: cleanEmail(String(form.get("email") ?? "")),
     role: String(form.get("role") ?? ""),
     city: String(form.get("city") ?? "").trim().replace(/\s+/g, " "),
     cityTyped: String(form.get("city_typed") ?? "").trim().slice(0, 120),
@@ -28,7 +28,7 @@ export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promis
   if (String(form.get("company") ?? "") !== "") return { status: "done", city: values.city, email: values.email };
 
   const fields: Partial<Record<"email" | "role" | "city", string>> = {};
-  if (!EMAIL.test(values.email) || values.email.length > 254) fields.email = "Enter a valid email address.";
+  if (!isValidEmail(values.email)) fields.email = "Enter a valid email address.";
   if (!roleValues.includes(values.role as Role)) fields.role = "Choose the option that fits you best.";
   // The City field saves a city picked from its list as "City, ST"; something
   // typed but not picked arrives empty, with what was typed in city_typed.
