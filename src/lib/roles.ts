@@ -6,7 +6,7 @@ export const roles = [
     label: "I want to be an instructor",
     short: "Aspiring instructor",
     asA: "an aspiring instructor",
-    blurb: "Everything you need to start instructing, all in one place. Know which studios are hiring, and what they're looking for.",
+    blurb: "Find and connect with studios that welcome and train new instructors.",
   },
   {
     value: "instructor",
@@ -20,7 +20,7 @@ export const roles = [
     label: "We're a studio",
     short: "Studio",
     asA: "a studio",
-    blurb: "Access our instructor network to source and build your team with intention. Filter to discover talent by modality, location, and experience.",
+    blurb: "Access our instructor network to source and build your team with intention.",
   },
 ] as const;
 

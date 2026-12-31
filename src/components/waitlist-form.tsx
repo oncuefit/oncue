@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { joinWaitlist, type WaitlistState } from "@/app/actions";
@@ -160,6 +161,17 @@ function WaitlistForm({
           {pending ? "Adding you…" : "Submit"}
         </button>
       </div>
+      <p className="text-[0.6875rem] leading-[1.55] text-balance text-navy-muted">
+        By joining, you agree to our{" "}
+        <Link href="/terms" className="underline underline-offset-[3px]">
+          Terms
+        </Link>{" "}
+        and acknowledge our{" "}
+        <Link href="/privacy" className="underline underline-offset-[3px]">
+          Privacy Policy
+        </Link>
+        .
+      </p>
     </form>
   );
 }
@@ -181,7 +193,7 @@ function Done({ email }: { email: string }) {
     try {
       await navigator.share({
         title: "OnCue",
-        text: "OnCue is the network for fitness instructors and studios. Join the waitlist:",
+        text: "OnCue is the network for instructors, studios, and everyone in between. Join the waitlist:",
         url: url(),
       });
     } catch {
@@ -211,9 +223,12 @@ function Done({ email }: { email: string }) {
       <p className="mt-4 text-body-lg text-navy-muted">
         We&rsquo;ll keep you posted at <span className="font-semibold break-all text-navy">{email}</span>.
       </p>
+      <p className="mt-2 text-[0.8125rem] text-navy-muted">
+        We just sent you a confirmation email. If you don&rsquo;t see it, check your junk or spam folder.
+      </p>
 
       <div className="mt-8 w-full border-t border-line pt-8">
-        <p className="font-semibold">Know an instructor or studio who&rsquo;d want in?</p>
+        <p className="font-semibold">Know someone who&rsquo;d want in? Send OnCue their way.</p>
         <div className="mt-4 flex flex-col justify-center gap-3 sm:flex-row">
           {canShare && (
             <button type="button" onClick={share} className={`${buttonPrimary} ${sizeDefault}`}>

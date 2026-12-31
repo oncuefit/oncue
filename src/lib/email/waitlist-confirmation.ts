@@ -1,5 +1,6 @@
 import "server-only";
 
+import { CONTACT_EMAIL, INSTAGRAM_URL } from "@/components/social";
 import { roles, type Role } from "@/lib/roles";
 
 // "You're on the list" email, sent once per new signup through Resend (the
@@ -15,7 +16,9 @@ export async function sendWaitlistConfirmation({ email, role }: { email: string;
     console.warn("[waitlist email] skipped: RESEND_API_KEY is not set");
     return;
   }
-  const from = process.env.EMAIL_FROM?.trim() || "OnCue <hello@mail.oncuefit.com>";
+  const from = process.env.EMAIL_FROM?.trim() || "OnCue <founders@mail.oncuefit.com>";
+  // Replies reach the founders' real inbox (mail.oncuefit.com only sends).
+  const replyTo = process.env.EMAIL_REPLY_TO?.trim() || "founders@oncuefit.com";
   const siteUrl = (process.env.SITE_URL?.trim() || "https://oncuefit.com").replace(/\/$/, "");
   const asA = roles.find((r) => r.value === role)?.asA ?? "a member";
 
@@ -34,16 +37,17 @@ export async function sendWaitlistConfirmation({ email, role }: { email: string;
     <h1 style="font-family:Georgia,'Times New Roman',serif;font-weight:normal;font-size:26px;line-height:1.2;margin:0 0 16px;">${escapeHtml(heading)}</h1>
     ${paragraphs.map((p) => `<p style="font-size:16px;line-height:1.55;margin:0 0 16px;">${escapeHtml(p)}</p>`).join("\n    ")}
     <p style="margin:8px 0 28px;"><a href="${escapeHtml(siteUrl)}" style="display:inline-block;background:#69AFC1;color:#12364F;font-weight:bold;font-size:16px;text-decoration:none;padding:14px 28px;border-radius:999px;">Visit OnCue</a></p>
+    <p style="font-size:16px;line-height:1.55;margin:0 0 24px;">Questions? Reply to this email, or reach us at <a href="mailto:${CONTACT_EMAIL}" style="color:#12364F;font-weight:bold;">${CONTACT_EMAIL}</a> or <a href="${INSTAGRAM_URL}" style="color:#12364F;font-weight:bold;">@oncue.fit</a> on Instagram.</p>
     <p style="font-size:13px;line-height:1.5;color:#4A6576;margin:0;">${escapeHtml(footer)}</p>
   </div>
 </div>`;
-  const text = [heading, "", ...paragraphs.flatMap((p) => [p, ""]), `Visit OnCue: ${siteUrl}`, "", footer].join("\n");
+  const text = [heading, "", ...paragraphs.flatMap((p) => [p, ""]), `Visit OnCue: ${siteUrl}`, "", `Questions? Reply to this email, or reach us at ${CONTACT_EMAIL} or @oncue.fit on Instagram (${INSTAGRAM_URL}).`, "", footer].join("\n");
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [email], subject: "You’re on the OnCue waitlist", html, text }),
+      body: JSON.stringify({ from, reply_to: replyTo, to: [email], subject: "You’re on the OnCue waitlist", html, text }),
       signal: AbortSignal.timeout(8000),
       cache: "no-store",
     });
