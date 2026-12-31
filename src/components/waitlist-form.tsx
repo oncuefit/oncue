@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { joinWaitlist, type WaitlistState } from "@/app/actions";
@@ -11,7 +12,7 @@ import { PICK_ROLE_EVENT, roles, type Role } from "@/lib/roles";
 function FieldError({ id, children }: { id: string; children?: string }) {
   if (!children) return null;
   return (
-    <p id={id} className="mt-2 flex items-center gap-1.5 text-small font-medium text-navy">
+    <p id={id} className="mt-2 flex items-center gap-1.5 text-small font-medium text-burgundy">
       <CircleAlert aria-hidden className="size-4 shrink-0" />
       {children}
     </p>
@@ -36,6 +37,27 @@ export function WaitlistCard({ intro }: { intro: ReactNode }) {
   );
 }
 
+// Other companies' click trackers, cleared from the address bar too (the site
+// doesn't use them). Keep fbclid/ttclid if Meta or TikTok ads ever need them.
+const TRACKERS = ["igsh", "igshid", "fbclid", "ttclid"];
+
+// Read the source once, from the address the visitor arrived on, then tidy
+// the address bar so they see plain oncuefit.com (no ?ref=, utm_ or tracker tags).
+let arrivedFrom: string | null = null;
+function landingSource() {
+  if (arrivedFrom !== null) return arrivedFrom;
+  const url = new URL(window.location.href);
+  const p = url.searchParams;
+  const utm = [p.get("utm_source"), p.get("utm_campaign")].filter(Boolean).join(" / ");
+  arrivedFrom = utm || p.get("ref") || (document.referrer ? new URL(document.referrer).hostname : "");
+  const tags = [...p.keys()].filter((k) => k === "ref" || k.startsWith("utm_") || TRACKERS.includes(k));
+  if (tags.length) {
+    tags.forEach((k) => p.delete(k));
+    window.history.replaceState(window.history.state, "", url.pathname + (p.size ? `?${p}` : "") + url.hash);
+  }
+  return arrivedFrom;
+}
+
 function WaitlistForm({
   state,
   action,
@@ -52,12 +74,9 @@ function WaitlistForm({
   useEffect(() => {
     const onPick = (e: Event) => setRole((e as CustomEvent<Role>).detail);
     window.addEventListener(PICK_ROLE_EVENT, onPick);
-    const params = new URLSearchParams(window.location.search);
-    const utm = [params.get("utm_source"), params.get("utm_campaign")].filter(Boolean).join(" / ");
-    // Where they came from (campaign link or referring site), for Eden's records.
-    if (sourceRef.current)
-      sourceRef.current.defaultValue =
-        utm || params.get("ref") || (document.referrer ? new URL(document.referrer).hostname : "");
+    // Where they came from (clean link like oncuefit.com/share, campaign link,
+    // or referring site), for Eden's records.
+    if (sourceRef.current) sourceRef.current.defaultValue = landingSource();
     return () => window.removeEventListener(PICK_ROLE_EVENT, onPick);
   }, []);
 
@@ -77,7 +96,7 @@ function WaitlistForm({
       }}
     >
       {err?.message && (
-        <div role="alert" className="flex items-start gap-2 rounded-md bg-sand px-4 py-3 text-small font-medium text-navy">
+        <div role="alert" className="flex items-start gap-2 rounded-md bg-sand px-4 py-3 text-small font-medium text-burgundy">
           <CircleAlert aria-hidden className="mt-px size-[18px] shrink-0" />
           {err.message}
         </div>
@@ -160,6 +179,17 @@ function WaitlistForm({
           {pending ? "Adding you…" : "Submit"}
         </button>
       </div>
+      <p className="text-[0.6875rem] leading-[1.55] text-balance text-navy-muted">
+        By joining, you agree to our{" "}
+        <Link href="/terms" className="underline underline-offset-[3px]">
+          Terms
+        </Link>{" "}
+        and acknowledge our{" "}
+        <Link href="/privacy" className="underline underline-offset-[3px]">
+          Privacy Policy
+        </Link>
+        .
+      </p>
     </form>
   );
 }
@@ -175,13 +205,14 @@ function Done({ email }: { email: string }) {
     headingRef.current?.focus();
   }, []);
 
-  const url = () => window.location.origin;
+  // Shared links say oncuefit.com/share, so those signups show as "share".
+  const url = () => `${window.location.origin}/share`;
 
   async function share() {
     try {
       await navigator.share({
         title: "OnCue",
-        text: "OnCue is the network for fitness instructors and studios. Join the waitlist:",
+        text: "OnCue is the network for instructors, studios, and everyone in between. Join the waitlist:",
         url: url(),
       });
     } catch {
@@ -211,9 +242,12 @@ function Done({ email }: { email: string }) {
       <p className="mt-4 text-body-lg text-navy-muted">
         We&rsquo;ll keep you posted at <span className="font-semibold break-all text-navy">{email}</span>.
       </p>
+      <p className="mt-2 text-[0.8125rem] text-navy-muted">
+        We just sent you a confirmation email. If you don&rsquo;t see it, check your junk or spam folder.
+      </p>
 
       <div className="mt-8 w-full border-t border-line pt-8">
-        <p className="font-semibold">Know an instructor or studio who&rsquo;d want in?</p>
+        <p className="font-semibold">Know someone who&rsquo;d want in? Send OnCue their way.</p>
         <div className="mt-4 flex flex-col justify-center gap-3 sm:flex-row">
           {canShare && (
             <button type="button" onClick={share} className={`${buttonPrimary} ${sizeDefault}`}>

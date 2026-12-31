@@ -10,4 +10,4 @@ export const sizeSmall = "h-10 px-4 text-small";
 
 // 16px text prevents iOS zoom-on-focus.
 export const field =
-  "h-12 w-full min-w-0 rounded-md border border-input bg-paper px-4 text-body text-navy outline-none transition-[border-color,box-shadow] placeholder:text-navy-muted focus-visible:border-navy focus-visible:shadow-[0_0_0_3px_var(--oc-sky-soft)] focus-visible:outline-none aria-invalid:border-2 aria-invalid:border-navy";
+  "h-12 w-full min-w-0 rounded-md border border-input bg-paper px-4 text-body text-navy outline-none transition-[border-color,box-shadow] placeholder:text-navy-muted focus-visible:border-navy focus-visible:shadow-[0_0_0_3px_var(--oc-sky-soft)] focus-visible:outline-none aria-invalid:border-2 aria-invalid:border-burgundy";

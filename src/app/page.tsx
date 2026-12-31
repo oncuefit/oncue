@@ -1,4 +1,5 @@
 import { CurrentYear } from "@/components/current-year";
+import { LegalLinks } from "@/components/legal";
 import { ProductPeek } from "@/components/product-peek";
 import { RoleCard } from "@/components/role-card";
 import { CONTACT_EMAIL, INSTAGRAM_URL, InstagramIcon, MailIcon, TIKTOK_URL, TikTokIcon } from "@/components/social";
@@ -12,24 +13,25 @@ import { roles } from "@/lib/roles";
 // and more detail when the row is opened.
 const solutions = [
   {
-    problem: "Find the opportunities you\u2019d never hear about",
-    title: "Connect directly with studios who are hiring",
-    body: "See what roles are open and what experience they require.",
+    problem: "You can\u2019t audition for a role you never hear about",
+    title: "Connect directly with studios that are hiring",
+    body: "See open instructing roles and what each one requires.",
   },
   {
     problem: "A resume doesn\u2019t show how you teach",
     title: "One profile with everything studios care about",
-    body: "Your availability, modalities, certifications, experience and playlists, all in one place. Show your style, not just a resume.",
+    body: "Your availability, modalities, certifications, experience, and playlists, all in one place.",
   },
   {
-    problem: "Studio hiring runs on word of mouth, talent poaching, and Instagram DMs",
-    title: "Build your instructing team, all in one place",
-    body: "Discover instructors by modality, location and experience. Outreach and audition scheduling happen in the app.",
+    problem: "Studio hiring runs on word of mouth and Instagram DMs",
+    title: "Build your instructor team, all in one place",
+    body: "Discover instructors by modality, location, and experience. Reach out to candidates directly.",
   },
   {
     problem: "Instructing can feel like a solo job",
     title: "A community that gets it",
-    body: "Follow instructors you love, share wins and swap advice with people who teach across NYC.",
+    body: "Follow instructors you love, share wins, and swap advice with people in the fitness community.",
+    comingLater: true,
   },
 ] as const;
 
@@ -95,12 +97,13 @@ export default function Home() {
         </section>
 
         {/* How OnCue solves it */}
-        <section id="how" className="py-16 md:py-24">
+        <section id="how" className="pt-16 md:pb-16">
           <div className={page}>
             <h2 className="font-display text-[2.375rem] leading-[1.08] md:text-[3rem] md:leading-[1.05]">
-              Making careers in fitness as inclusive as fitness itself.
+              Making careers in fitness
+              <br className="md:hidden" /> as inclusive as fitness itself.
             </h2>
-            <div className="mt-10 max-w-[47.5rem] md:mt-14">
+            <div className="mt-10">
               <SolutionRows items={solutions} />
             </div>
           </div>
@@ -112,10 +115,10 @@ export default function Home() {
             <WaitlistCard
               intro={
                 <>
-                  <p className="eyebrow">The waitlist</p>
-                  <h2 className="mt-3 font-display text-[1.875rem] leading-[1.1] text-balance md:text-[2.25rem]">
+                  <h2 className="font-display text-[1.875rem] leading-[1.1] text-balance md:text-[2.25rem]">
                     Join us early
                   </h2>
+                  <p className="mt-3 text-[0.875rem] text-pretty text-navy-muted">Be the first to know when OnCue launches.</p>
                 </>
               }
             />
@@ -146,9 +149,12 @@ export default function Home() {
               </li>
             ))}
           </ul>
-          <p className="text-[0.8125rem]">
-            © <CurrentYear /> ONCUE FIT LLC. For the people behind fitness.
-          </p>
+          <div className="flex flex-col gap-4 md:w-full md:flex-row-reverse md:items-center md:justify-between md:gap-5">
+            <LegalLinks />
+            <p className="text-[0.8125rem]">
+              © <CurrentYear /> ONCUE FIT LLC. For the people behind fitness.
+            </p>
+          </div>
         </div>
       </footer>
     </>
