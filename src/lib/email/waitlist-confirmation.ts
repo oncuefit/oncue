@@ -28,7 +28,7 @@ export async function sendWaitlistConfirmation({ email, role }: { email: string;
   const heading = "You’re on the list.";
   const paragraphs = [
     `Thanks for joining the OnCue waitlist as ${asA}. We’ll keep you posted with news and early access as we get closer to launch.`,
-    "OnCue is the network for instructors, studios, and everyone in between. Know someone who’d want in? Send them our way.",
+    "OnCue is the network for instructors, studios, and everyone in between. Know someone who’d want in? Send OnCue their way.",
   ];
   const footer =
     "You’re receiving this because this address joined the OnCue waitlist. If that wasn’t you, you can ignore this email.";
@@ -36,7 +36,7 @@ export async function sendWaitlistConfirmation({ email, role }: { email: string;
   // Same look as the app's emails (oncue-web src/lib/email/layout.ts).
   const html = `<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#F3F0E9;opacity:0;">${escapeHtml(preview)}&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div><div style="background:#F3F0E9;padding:32px 20px;font-family:Helvetica,Arial,sans-serif;color:#12364F;">
   <div style="max-width:480px;margin:0 auto;">
-    <p style="margin:0 0 24px;"><img src="${escapeHtml(siteUrl)}/email/oncue-wordmark.png" width="83" height="34" alt="OnCue" style="display:block;border:0;width:83px;height:34px;font-family:Georgia,'Times New Roman',serif;font-size:28px;color:#12364F;"></p>
+    <p style="margin:0 0 28px;"><a href="${escapeHtml(siteUrl)}" style="display:inline-block;text-decoration:none;"><img src="${escapeHtml(siteUrl)}/email/oncue-wordmark.png" width="75" height="25" alt="OnCue" style="display:block;border:0;width:75px;height:25px;font-family:Georgia,'Times New Roman',serif;font-size:28px;color:#12364F;"></a></p>
     <h1 style="font-family:Georgia,'Times New Roman',serif;font-weight:normal;font-size:26px;line-height:1.2;margin:0 0 16px;">${escapeHtml(heading)}</h1>
     ${paragraphs.map((p) => `<p style="font-size:16px;line-height:1.55;margin:0 0 16px;">${escapeHtml(p)}</p>`).join("\n    ")}
     <p style="margin:8px 0 28px;"><a href="${escapeHtml(siteUrl)}" style="display:inline-block;background:#69AFC1;color:#12364F;font-weight:bold;font-size:16px;text-decoration:none;padding:14px 28px;border-radius:999px;">Visit OnCue</a></p>
