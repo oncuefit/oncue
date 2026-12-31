@@ -37,6 +37,27 @@ export function WaitlistCard({ intro }: { intro: ReactNode }) {
   );
 }
 
+// Other companies' click trackers, cleared from the address bar too (the site
+// doesn't use them). Keep fbclid/ttclid if Meta or TikTok ads ever need them.
+const TRACKERS = ["igsh", "igshid", "fbclid", "ttclid"];
+
+// Read the source once, from the address the visitor arrived on, then tidy
+// the address bar so they see plain oncuefit.com (no ?ref=, utm_ or tracker tags).
+let arrivedFrom: string | null = null;
+function landingSource() {
+  if (arrivedFrom !== null) return arrivedFrom;
+  const url = new URL(window.location.href);
+  const p = url.searchParams;
+  const utm = [p.get("utm_source"), p.get("utm_campaign")].filter(Boolean).join(" / ");
+  arrivedFrom = utm || p.get("ref") || (document.referrer ? new URL(document.referrer).hostname : "");
+  const tags = [...p.keys()].filter((k) => k === "ref" || k.startsWith("utm_") || TRACKERS.includes(k));
+  if (tags.length) {
+    tags.forEach((k) => p.delete(k));
+    window.history.replaceState(window.history.state, "", url.pathname + (p.size ? `?${p}` : "") + url.hash);
+  }
+  return arrivedFrom;
+}
+
 function WaitlistForm({
   state,
   action,
@@ -53,12 +74,9 @@ function WaitlistForm({
   useEffect(() => {
     const onPick = (e: Event) => setRole((e as CustomEvent<Role>).detail);
     window.addEventListener(PICK_ROLE_EVENT, onPick);
-    const params = new URLSearchParams(window.location.search);
-    const utm = [params.get("utm_source"), params.get("utm_campaign")].filter(Boolean).join(" / ");
-    // Where they came from (campaign link or referring site), for Eden's records.
-    if (sourceRef.current)
-      sourceRef.current.defaultValue =
-        utm || params.get("ref") || (document.referrer ? new URL(document.referrer).hostname : "");
+    // Where they came from (clean link like oncuefit.com/share, campaign link,
+    // or referring site), for Eden's records.
+    if (sourceRef.current) sourceRef.current.defaultValue = landingSource();
     return () => window.removeEventListener(PICK_ROLE_EVENT, onPick);
   }, []);
 
@@ -187,7 +205,8 @@ function Done({ email }: { email: string }) {
     headingRef.current?.focus();
   }, []);
 
-  const url = () => window.location.origin;
+  // Shared links say oncuefit.com/share, so those signups show as "share".
+  const url = () => `${window.location.origin}/share`;
 
   async function share() {
     try {
