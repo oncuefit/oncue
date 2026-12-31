@@ -7,6 +7,7 @@ import { joinWaitlist, type WaitlistState } from "@/app/actions";
 import { CityField } from "@/components/city-field";
 import { Check, CircleAlert, Link2, roleIcons, Share2 } from "@/components/icons";
 import { buttonPrimary, buttonSecondary, field, sizeDefault } from "@/components/styles";
+import { cleanEmail, suggestEmail } from "@/lib/email-address";
 import { PICK_ROLE_EVENT, roles, type Role } from "@/lib/roles";
 
 function FieldError({ id, children }: { id: string; children?: string }) {
@@ -40,6 +41,57 @@ export function WaitlistCard({ intro }: { intro: ReactNode }) {
 // Other companies' click trackers, cleared from the address bar too (the site
 // doesn't use them). Keep fbclid/ttclid if Meta or TikTok ads ever need them.
 const TRACKERS = ["igsh", "igshid", "fbclid", "ttclid"];
+
+// Email box: tidies stray punctuation when you leave the field, and offers a
+// one-tap fix for common misspellings ("Did you mean name@gmail.com?").
+function EmailField({ defaultValue, error }: { defaultValue?: string; error?: string }) {
+  const [value, setValue] = useState(defaultValue ?? "");
+  const [suggestion, setSuggestion] = useState<string | null>(null);
+  const check = (v: string) => {
+    const cleaned = cleanEmail(v);
+    if (cleaned !== v) setValue(cleaned);
+    setSuggestion(suggestEmail(cleaned));
+  };
+  const describedBy = [error ? "email-error" : null, suggestion ? "email-suggestion" : null].filter(Boolean).join(" ") || undefined;
+  return (
+    <>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        autoComplete="email"
+        inputMode="email"
+        placeholder="you@example.com"
+        value={value}
+        onChange={(e) => {
+          setValue(e.target.value);
+          if (suggestion) setSuggestion(null);
+        }}
+        onBlur={(e) => check(e.target.value)}
+        aria-invalid={!!error || undefined}
+        aria-describedby={describedBy}
+        className={field}
+        required
+      />
+      {suggestion && (
+        <p id="email-suggestion" className="mt-2 text-small text-navy" aria-live="polite">
+          Did you mean{" "}
+          <button
+            type="button"
+            className="font-semibold break-all underline underline-offset-[3px]"
+            onClick={() => {
+              setValue(suggestion);
+              setSuggestion(null);
+            }}
+          >
+            {suggestion}
+          </button>
+          ?
+        </p>
+      )}
+    </>
+  );
+}
 
 // Read the source once, from the address the visitor arrived on, then tidy
 // the address bar so they see plain oncuefit.com (no ?ref=, utm_ or tracker tags).
@@ -139,19 +191,7 @@ function WaitlistForm({
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="email" className="mb-2 block text-small font-semibold">Email</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-            placeholder="you@example.com"
-            defaultValue={values?.email}
-            aria-invalid={!!err?.fields?.email || undefined}
-            aria-describedby={err?.fields?.email ? "email-error" : undefined}
-            className={field}
-            required
-          />
+          <EmailField defaultValue={values?.email} error={err?.fields?.email} />
           <FieldError id="email-error">{err?.fields?.email}</FieldError>
         </div>
         <div>
