@@ -41,7 +41,7 @@ export async function sendWaitlistConfirmation({ email, role }: { email: string;
     ${paragraphs.map((p) => `<p style="font-size:16px;line-height:1.55;margin:0 0 16px;">${escapeHtml(p)}</p>`).join("\n    ")}
     <p style="margin:8px 0 28px;"><a href="${escapeHtml(siteUrl)}" style="display:inline-block;background:#69AFC1;color:#12364F;font-weight:bold;font-size:16px;text-decoration:none;padding:14px 28px;border-radius:999px;">Visit OnCue</a></p>
     <p style="font-size:16px;line-height:1.55;margin:0 0 24px;">Questions? Reply to this email.<br>Follow along on <a href="${INSTAGRAM_URL}" style="color:#12364F;font-weight:bold;">Instagram</a> and <a href="${TIKTOK_URL}" style="color:#12364F;font-weight:bold;">TikTok</a>!</p>
-    <p style="font-size:13px;line-height:1.5;color:#4A6576;margin:0;">${escapeHtml(footer)}</p><span style="display:none;font-size:1px;line-height:1px;max-height:0;opacity:0;overflow:hidden;color:#F3F0E9;">${crypto.randomUUID()}</span>
+    <p style="font-size:13px;line-height:1.5;color:#4A6576;margin:0;">${escapeHtml(footer)}</p>
   </div>
 </div>`;
   const text = [preview, "", heading, "", ...paragraphs.flatMap((p) => [p, ""]), `Visit OnCue: ${siteUrl}`, "", "Questions? Reply to this email.", `Follow along on Instagram (${INSTAGRAM_URL}) and TikTok (${TIKTOK_URL})!`, "", footer].join("\n");
