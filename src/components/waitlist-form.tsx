@@ -12,7 +12,7 @@ import { PICK_ROLE_EVENT, roles, type Role } from "@/lib/roles";
 function FieldError({ id, children }: { id: string; children?: string }) {
   if (!children) return null;
   return (
-    <p id={id} className="mt-2 flex items-center gap-1.5 text-small font-medium text-navy">
+    <p id={id} className="mt-2 flex items-center gap-1.5 text-small font-medium text-burgundy">
       <CircleAlert aria-hidden className="size-4 shrink-0" />
       {children}
     </p>
@@ -78,7 +78,7 @@ function WaitlistForm({
       }}
     >
       {err?.message && (
-        <div role="alert" className="flex items-start gap-2 rounded-md bg-sand px-4 py-3 text-small font-medium text-navy">
+        <div role="alert" className="flex items-start gap-2 rounded-md bg-sand px-4 py-3 text-small font-medium text-burgundy">
           <CircleAlert aria-hidden className="mt-px size-[18px] shrink-0" />
           {err.message}
         </div>

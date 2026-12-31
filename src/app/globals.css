@@ -11,10 +11,12 @@
  *   burgundy #8F1D24  the brand red. Marks what needs attention or can't be
  *                     taken back: destructive actions (delete, close,
  *                     decline / "Not right now"), unread and "New" counts,
- *                     and saved items (filled bookmark). Never form errors,
- *                     and never decoration (section accents are sky).
+ *                     saved items (filled bookmark), and form errors on this
+ *                     landing page (Eden, Dec 2026). Never decoration (section
+ *                     accents are sky).
  *
- * Errors are navy with an alert icon (and a sand fill for message boxes).
+ * Form errors are burgundy with an alert icon (and a sand fill for message
+ * boxes). The app (oncue-web) still uses navy: change it there to match.
  *
  * Every other color below is a tint/shade derived from those four.
  * Contrast for each text/background pairing is verified by
