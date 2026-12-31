@@ -28,7 +28,7 @@ export async function sendWaitlistConfirmation({ email, role }: { email: string;
   const heading = "You’re on the list.";
   const paragraphs = [
     `Thanks for joining the OnCue waitlist as ${asA}. We’ll keep you posted with news and early access as we get closer to launch.`,
-    "OnCue is the network for instructors, studios, and everyone in between. Know someone who’d want in? Send them our way.",
+    "OnCue is the network for instructors, studios, and everyone in between. Know someone who’d want in? Send OnCue their way.",
   ];
   const footer =
     "You’re receiving this because this address joined the OnCue waitlist. If that wasn’t you, you can ignore this email.";
