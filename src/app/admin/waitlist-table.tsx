@@ -18,6 +18,9 @@ const fullDate = new Intl.DateTimeFormat("en-US", { timeZone: tz, dateStyle: "me
 
 // Cities are typed freely ("NYC", "new york"), so group them case-insensitively.
 const cityKey = (city: string) => city.trim().toLowerCase();
+// Sources are short codes (instagram, tiktok, share…) or a referring site.
+const NO_SOURCE = "__none__";
+const sourceKey = (source: string | null) => source?.trim().toLowerCase() || NO_SOURCE;
 
 export function WaitlistTable({
   rows,
@@ -33,6 +36,7 @@ export function WaitlistTable({
   const [query, setQuery] = useState("");
   const [role, setRole] = useState("");
   const [city, setCity] = useState("");
+  const [source, setSource] = useState("");
   const [limit, setLimit] = useState(PAGE);
 
   const byRole = useMemo(() => {
@@ -52,17 +56,32 @@ export function WaitlistTable({
     return [...map.entries()].sort((a, b) => a[1].label.localeCompare(b[1].label));
   }, [rows]);
 
+  const sources = useMemo(() => {
+    const map = new Map<string, { label: string; count: number }>();
+    for (const r of rows) {
+      const k = sourceKey(r.source);
+      const entry = map.get(k);
+      if (entry) entry.count++;
+      else map.set(k, { label: k === NO_SOURCE ? "No source" : r.source!.trim(), count: 1 });
+    }
+    // Biggest sources first; "No source" always last.
+    return [...map.entries()].sort((a, b) =>
+      a[0] === NO_SOURCE ? 1 : b[0] === NO_SOURCE ? -1 : b[1].count - a[1].count || a[1].label.localeCompare(b[1].label),
+    );
+  }, [rows]);
+
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     return rows.filter(
       (r) =>
         (!role || r.role === role) &&
         (!city || cityKey(r.city) === city) &&
+        (!source || sourceKey(r.source) === source) &&
         (!q || r.email.includes(q) || r.city.toLowerCase().includes(q) || (r.source ?? "").toLowerCase().includes(q)),
     );
-  }, [rows, query, role, city]);
+  }, [rows, query, role, city, source]);
 
-  const filtered = Boolean(query.trim() || role || city);
+  const filtered = Boolean(query.trim() || role || city || source);
 
   return (
     <main className="mt-10 md:mt-14">
@@ -84,8 +103,8 @@ export function WaitlistTable({
       </dl>
 
       <div className="mt-8 rounded-lg border bg-paper p-4 md:p-6">
-        <div className="grid gap-3 md:grid-cols-[1fr_13rem_13rem_auto]">
-          <label className="relative">
+        <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-[1fr_1fr_1fr_auto]">
+          <label className="relative sm:col-span-2 md:col-span-4">
             <span className="sr-only">Search</span>
             <Search aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-navy-muted" />
             <input
@@ -110,6 +129,15 @@ export function WaitlistTable({
             <select value={city} onChange={(e) => { setCity(e.target.value); setLimit(PAGE); }} className={field}>
               <option value="">All cities</option>
               {cities.map(([k, c]) => (
+                <option key={k} value={k}>{c.label} ({c.count})</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <span className="sr-only">Source</span>
+            <select value={source} onChange={(e) => { setSource(e.target.value); setLimit(PAGE); }} className={field}>
+              <option value="">All sources</option>
+              {sources.map(([k, c]) => (
                 <option key={k} value={k}>{c.label} ({c.count})</option>
               ))}
             </select>
